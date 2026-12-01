@@ -288,6 +288,58 @@ func TestSCR_rectangleToString(t *testing.T) {
 	}
 }
 
+// In wrap mode, lines are drawn from the beginning regardless of scrollX,
+// so the copied text must not depend on scrollX.
+func TestSCR_rangeToString_wrapModeIgnoresScrollX(t *testing.T) {
+	t.Parallel()
+	type args struct {
+		x1 int
+		y1 int
+		x2 int
+		y2 int
+	}
+	tests := []struct {
+		name      string
+		rectangle bool
+		args      args
+	}{
+		{name: "same line", args: args{x1: 0, y1: 0, x2: 10, y2: 0}},
+		{name: "multiple lines", args: args{x1: 4, y1: 1, x2: 10, y2: 4}},
+		{name: "rectangle", rectangle: true, args: args{x1: 4, y1: 1, x2: 10, y2: 4}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			m := docFileReadHelper(t, filepath.Join(testdata, "normal.txt"))
+			scr := setupSCRHelper(t, m)
+			rangeToString := func(wrapMode bool, scrollX int) string {
+				t.Helper()
+				m.WrapMode = wrapMode
+				m.scrollX = scrollX
+				var got string
+				var err error
+				if tt.rectangle {
+					got, err = scr.rectangleToString(m, tt.args.x1, tt.args.y1, tt.args.x2, tt.args.y2)
+				} else {
+					got, err = scr.lineRangeToString(m, tt.args.x1, tt.args.y1, tt.args.x2, tt.args.y2)
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				return got
+			}
+
+			want := rangeToString(true, 0)
+			if got := rangeToString(true, 7); got != want {
+				t.Errorf("wrap mode with scrollX = [%v], want [%v]", got, want)
+			}
+			if got := rangeToString(false, 7); got == rangeToString(false, 0) {
+				t.Errorf("no-wrap mode should still apply scrollX, got [%v]", got)
+			}
+		})
+	}
+}
+
 func TestSCR_selectLine(t *testing.T) {
 	t.Parallel()
 	type args struct {

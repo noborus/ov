@@ -374,7 +374,7 @@ func (root *Root) updateClickState(x, y int, now time.Time) {
 
 // findColumnBoundaries selects the entire column at the given position.
 func (root *Root) findColumnBoundaries(x, y int, lineC LineC, ln LineNumber) (int, int, int, int) {
-	contentX := root.Doc.scrollX + (x - root.Doc.bodyStartX) + branchWidth(lineC.lc, ln.wrap, root.scr.vWidth, root.Doc.bodyStartX)
+	contentX := root.Doc.visibleScrollX() + (x - root.Doc.bodyStartX) + branchWidth(lineC.lc, ln.wrap, root.scr.vWidth, root.Doc.bodyStartX)
 	startCol, endCol, ok := findColumnRange(contentX, lineC.columnRanges)
 	if !ok {
 		return x, y, x, y
@@ -406,7 +406,8 @@ func (root *Root) findColumnBoundaries(x, y int, lineC LineC, ln LineNumber) (in
 
 // findWordBoundariesInLine selects the word at the given position.
 func (root *Root) findWordBoundariesInLine(x, y int, lineC LineC, ln LineNumber) (int, int, int, int) {
-	x = root.Doc.scrollX + (x - root.Doc.bodyStartX)
+	scrollX := root.Doc.visibleScrollX()
+	x = scrollX + (x - root.Doc.bodyStartX)
 	contentX := x + branchWidth(lineC.lc, ln.wrap, root.scr.vWidth, root.Doc.bodyStartX)
 	if contentX < 0 || contentX >= len(lineC.lc) {
 		// Out of bounds: return clicked position only
@@ -444,7 +445,7 @@ func (root *Root) findWordBoundariesInLine(x, y int, lineC LineC, ln LineNumber)
 			ln.wrap++
 		}
 	}
-	return (startX + root.Doc.bodyStartX) - root.Doc.scrollX, startY, (endX + root.Doc.bodyStartX) - root.Doc.scrollX, endY
+	return (startX + root.Doc.bodyStartX) - scrollX, startY, (endX + root.Doc.bodyStartX) - scrollX, endY
 }
 
 // findColumnRange returns the start and end of the column range containing contentX, or ok=false if not found.
@@ -645,15 +646,16 @@ func (scr SCR) lineRangeToString(m *Document, startX, startY, endX, endY int) (s
 		return "", ErrOutOfRange
 	}
 	wx2 := branchWidth(lineC2.lc, l2.wrap, scr.vWidth, m.bodyStartX)
+	scrollX := m.visibleScrollX()
 	if l1.number == l2.number {
-		x1 := m.scrollX + startX + wx1
-		x2 := m.scrollX + endX + wx2
+		x1 := scrollX + startX + wx1
+		x2 := scrollX + endX + wx2
 		return selectLine(lineC1, m.bodyStartX, x1, x2+1), nil
 	}
 
 	var buff strings.Builder
 
-	first := selectLine(lineC1, m.bodyStartX, m.scrollX+startX+wx1, -1)
+	first := selectLine(lineC1, m.bodyStartX, scrollX+startX+wx1, -1)
 	buff.WriteString(first)
 	buff.WriteByte('\n')
 
@@ -666,12 +668,12 @@ func (scr SCR) lineRangeToString(m *Document, startX, startY, endX, endY int) (s
 		if !ok || !lineC.valid {
 			break
 		}
-		str := selectLine(lineC, m.bodyStartX, m.scrollX, -1)
+		str := selectLine(lineC, m.bodyStartX, scrollX, -1)
 		buff.WriteString(str)
 		buff.WriteByte('\n')
 	}
 
-	last := selectLine(lineC2, m.bodyStartX, 0, m.scrollX+endX+wx2+1)
+	last := selectLine(lineC2, m.bodyStartX, 0, scrollX+endX+wx2+1)
 	buff.WriteString(last)
 	return buff.String(), nil
 }
@@ -683,6 +685,7 @@ func (scr SCR) lineRangeToString(m *Document, startX, startY, endX, endY int) (s
 // ...◻◻◼...
 func (scr SCR) rectangleToString(m *Document, startX, startY, endX, endY int) (string, error) {
 	var buff strings.Builder
+	scrollX := m.visibleScrollX()
 	for y := startY; y <= endY; y++ {
 		ln := scr.lineNumber(y)
 		lineC, ok := scr.lines[ln.number]
@@ -690,7 +693,7 @@ func (scr SCR) rectangleToString(m *Document, startX, startY, endX, endY int) (s
 			break
 		}
 		wx := branchWidth(lineC.lc, ln.wrap, scr.vWidth, m.bodyStartX)
-		str := selectLine(lineC, m.bodyStartX, m.scrollX+startX+wx, m.scrollX+endX+wx+1)
+		str := selectLine(lineC, m.bodyStartX, scrollX+startX+wx, scrollX+endX+wx+1)
 		buff.WriteString(str)
 		buff.WriteByte('\n')
 	}
