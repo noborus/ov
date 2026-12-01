@@ -5,6 +5,15 @@ import "slices"
 // columnMargin is the number of characters in the left and right margins of the screen.
 const columnMargin = 2
 
+// visibleScrollX returns the horizontal scroll position applied to the screen.
+// In wrap mode, lines are drawn from the beginning, so scrollX is not applied.
+func (m *Document) visibleScrollX() int {
+	if m.WrapMode {
+		return 0
+	}
+	return m.scrollX
+}
+
 // moveHfLeft moves to the left half screen.
 func (m *Document) moveHfLeft() {
 	hfSize := (m.bodyWidth / 2)
