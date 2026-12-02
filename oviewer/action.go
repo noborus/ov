@@ -964,13 +964,10 @@ func (root *Root) WriteQuit(ctx context.Context) {
 
 	root.Config.IsWriteOnExit = true
 
-	// Do not write if BeforeWriteOriginal is set (greater than 0).
-	if root.Config.BeforeWriteOriginal > 0 {
-		root.Quit(ctx)
-		return
+	// Do not set OnExit if writing from original file.
+	if !root.Config.IsWriteOriginal && root.Config.BeforeWriteOriginal == 0 && root.Config.AfterWriteOriginal == 0 {
+		root.OnExit = root.ScreenContent()
 	}
-
-	root.OnExit = root.ScreenContent()
 
 	root.Quit(ctx)
 }
