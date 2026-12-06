@@ -63,8 +63,8 @@ func (m *Document) tmpRead(reader *bufio.Reader) (*bufio.Reader, error) {
 	return reader, nil
 }
 
-// continueRead is executed after the second
-// and only reads the file or counts the lines of the file.
+// continueRead is executed after the first read and only reads the file or
+// counts the lines of the file.
 func (m *Document) continueRead(reader *bufio.Reader) (*bufio.Reader, error) {
 	if m.seekable {
 		if err := m.seekChunk(reader, m.store.offset); err != nil {

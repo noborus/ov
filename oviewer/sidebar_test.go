@@ -533,3 +533,337 @@ func TestRoot_sidebarItemForStyle(t *testing.T) {
 		})
 	}
 }
+
+func TestRoot_sidebarDown(t *testing.T) {
+	tests := []struct {
+		name        string
+		initialY    int
+		wantY       int
+		sidebarMode SidebarMode
+	}{
+		{
+			name:        "scroll down from zero",
+			initialY:    0,
+			wantY:       1,
+			sidebarMode: SidebarModeHelp,
+		},
+		{
+			name:        "scroll down from positive position",
+			initialY:    5,
+			wantY:       6,
+			sidebarMode: SidebarModeMarks,
+		},
+		{
+			name:        "scroll down from large position",
+			initialY:    100,
+			wantY:       101,
+			sidebarMode: SidebarModeDocList,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tcellNewScreen = fakeScreen
+			defer func() {
+				tcellNewScreen = tcell.NewScreen
+			}()
+
+			root := rootHelper(t)
+			root.sidebarMode = tt.sidebarMode
+			root.sidebarScrolls[tt.sidebarMode] = sidebarScroll{y: tt.initialY}
+
+			root.sidebarDown(t.Context())
+
+			got := root.sidebarScrolls[tt.sidebarMode].y
+			if got != tt.wantY {
+				t.Errorf("sidebarDown() y = %d, want %d", got, tt.wantY)
+			}
+		})
+	}
+}
+
+func TestRoot_sidebarUp(t *testing.T) {
+	tests := []struct {
+		name        string
+		initialY    int
+		wantY       int
+		sidebarMode SidebarMode
+	}{
+		{
+			name:        "scroll up from zero (stays at zero)",
+			initialY:    0,
+			wantY:       0,
+			sidebarMode: SidebarModeHelp,
+		},
+		{
+			name:        "scroll up from positive position",
+			initialY:    5,
+			wantY:       4,
+			sidebarMode: SidebarModeMarks,
+		},
+		{
+			name:        "scroll up from one (goes to zero)",
+			initialY:    1,
+			wantY:       0,
+			sidebarMode: SidebarModeDocList,
+		},
+		{
+			name:        "scroll up from large position",
+			initialY:    100,
+			wantY:       99,
+			sidebarMode: SidebarModeSections,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tcellNewScreen = fakeScreen
+			defer func() {
+				tcellNewScreen = tcell.NewScreen
+			}()
+
+			root := rootHelper(t)
+			root.sidebarMode = tt.sidebarMode
+			root.sidebarScrolls[tt.sidebarMode] = sidebarScroll{y: tt.initialY}
+
+			root.sidebarUp(t.Context())
+
+			got := root.sidebarScrolls[tt.sidebarMode].y
+			if got != tt.wantY {
+				t.Errorf("sidebarUp() y = %d, want %d", got, tt.wantY)
+			}
+		})
+	}
+}
+
+func TestRoot_sidebarDown_sidebarUp_integration(t *testing.T) {
+	tests := []struct {
+		name        string
+		startY      int
+		operations  []string // "up" or "down"
+		wantY       int
+		sidebarMode SidebarMode
+	}{
+		{
+			name:        "multiple down operations",
+			startY:      0,
+			operations:  []string{"down", "down", "down"},
+			wantY:       3,
+			sidebarMode: SidebarModeHelp,
+		},
+		{
+			name:        "multiple up operations",
+			startY:      5,
+			operations:  []string{"up", "up", "up"},
+			wantY:       2,
+			sidebarMode: SidebarModeMarks,
+		},
+		{
+			name:        "mixed up and down operations",
+			startY:      3,
+			operations:  []string{"down", "down", "up", "down"},
+			wantY:       5,
+			sidebarMode: SidebarModeDocList,
+		},
+		{
+			name:        "up at zero boundary",
+			startY:      0,
+			operations:  []string{"up", "up", "down"},
+			wantY:       1,
+			sidebarMode: SidebarModeSections,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tcellNewScreen = fakeScreen
+			defer func() {
+				tcellNewScreen = tcell.NewScreen
+			}()
+
+			root := rootHelper(t)
+			root.sidebarMode = tt.sidebarMode
+			root.sidebarScrolls[tt.sidebarMode] = sidebarScroll{y: tt.startY}
+
+			for _, op := range tt.operations {
+				if op == "up" {
+					root.sidebarUp(nil)
+				} else if op == "down" {
+					root.sidebarDown(t.Context())
+				}
+			}
+
+			got := root.sidebarScrolls[tt.sidebarMode].y
+			if got != tt.wantY {
+				t.Errorf("After operations, y = %d, want %d", got, tt.wantY)
+			}
+		})
+	}
+}
+
+func TestRoot_sidebarLeft(t *testing.T) {
+	tests := []struct {
+		name        string
+		initialX    int
+		wantX       int
+		sidebarMode SidebarMode
+	}{
+		{
+			name:        "scroll left from zero (stays at zero)",
+			initialX:    0,
+			wantX:       0,
+			sidebarMode: SidebarModeHelp,
+		},
+		{
+			name:        "scroll left from positive position",
+			initialX:    5,
+			wantX:       4,
+			sidebarMode: SidebarModeMarks,
+		},
+		{
+			name:        "scroll left from one (goes to zero)",
+			initialX:    1,
+			wantX:       0,
+			sidebarMode: SidebarModeDocList,
+		},
+		{
+			name:        "scroll left from large position",
+			initialX:    100,
+			wantX:       99,
+			sidebarMode: SidebarModeSections,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tcellNewScreen = fakeScreen
+			defer func() {
+				tcellNewScreen = tcell.NewScreen
+			}()
+
+			root := rootHelper(t)
+			root.sidebarMode = tt.sidebarMode
+			root.sidebarScrolls[tt.sidebarMode] = sidebarScroll{x: tt.initialX}
+
+			root.sidebarLeft(t.Context())
+
+			got := root.sidebarScrolls[tt.sidebarMode].x
+			if got != tt.wantX {
+				t.Errorf("sidebarLeft() x = %d, want %d", got, tt.wantX)
+			}
+		})
+	}
+}
+
+func TestRoot_sidebarRight(t *testing.T) {
+	tests := []struct {
+		name        string
+		initialX    int
+		wantX       int
+		sidebarMode SidebarMode
+	}{
+		{
+			name:        "scroll right from zero",
+			initialX:    0,
+			wantX:       1,
+			sidebarMode: SidebarModeHelp,
+		},
+		{
+			name:        "scroll right from positive position",
+			initialX:    5,
+			wantX:       6,
+			sidebarMode: SidebarModeMarks,
+		},
+		{
+			name:        "scroll right from large position",
+			initialX:    100,
+			wantX:       101,
+			sidebarMode: SidebarModeDocList,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tcellNewScreen = fakeScreen
+			defer func() {
+				tcellNewScreen = tcell.NewScreen
+			}()
+
+			root := rootHelper(t)
+			root.sidebarMode = tt.sidebarMode
+			root.sidebarScrolls[tt.sidebarMode] = sidebarScroll{x: tt.initialX}
+
+			root.sidebarRight(t.Context())
+
+			got := root.sidebarScrolls[tt.sidebarMode].x
+			if got != tt.wantX {
+				t.Errorf("sidebarRight() x = %d, want %d", got, tt.wantX)
+			}
+		})
+	}
+}
+
+func TestRoot_sidebarLeft_sidebarRight_integration(t *testing.T) {
+	tests := []struct {
+		name        string
+		startX      int
+		operations  []string // "left" or "right"
+		wantX       int
+		sidebarMode SidebarMode
+	}{
+		{
+			name:        "multiple right operations",
+			startX:      0,
+			operations:  []string{"right", "right", "right"},
+			wantX:       3,
+			sidebarMode: SidebarModeHelp,
+		},
+		{
+			name:        "multiple left operations",
+			startX:      5,
+			operations:  []string{"left", "left", "left"},
+			wantX:       2,
+			sidebarMode: SidebarModeMarks,
+		},
+		{
+			name:        "mixed left and right operations",
+			startX:      3,
+			operations:  []string{"right", "right", "left", "right"},
+			wantX:       5,
+			sidebarMode: SidebarModeDocList,
+		},
+		{
+			name:        "left at zero boundary",
+			startX:      0,
+			operations:  []string{"left", "left", "right"},
+			wantX:       1,
+			sidebarMode: SidebarModeSections,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tcellNewScreen = fakeScreen
+			defer func() {
+				tcellNewScreen = tcell.NewScreen
+			}()
+
+			root := rootHelper(t)
+			root.sidebarMode = tt.sidebarMode
+			root.sidebarScrolls[tt.sidebarMode] = sidebarScroll{x: tt.startX}
+
+			for _, op := range tt.operations {
+				if op == "left" {
+					root.sidebarLeft(t.Context())
+				} else if op == "right" {
+					root.sidebarRight(t.Context())
+				}
+			}
+
+			got := root.sidebarScrolls[tt.sidebarMode].x
+			if got != tt.wantX {
+				t.Errorf("After operations, x = %d, want %d", got, tt.wantX)
+			}
+		})
+	}
+}
