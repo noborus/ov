@@ -193,7 +193,7 @@ func regexpCompile(r string, caseSensitive bool) *regexp.Regexp {
 	}
 
 	r = regexp.QuoteMeta(r)
-	re, err = regexp.Compile(r)
+	re, err = regexp.Compile(opt + r)
 	if err != nil {
 		// This should never happen since QuoteMeta escapes all special characters
 		// making the string a valid regular expression, but we handle it for safety.
