@@ -369,6 +369,17 @@ func Test_getSearchMatch(t *testing.T) {
 	}
 }
 
+func TestRegexpSearchInvalidPatternIgnoresCase(t *testing.T) {
+	t.Parallel()
+	root := &Root{Config: Config{RegexpSearch: true}}
+	const pattern = "error["
+	const target = "ERROR["
+	searcher := root.createSearcher(pattern, false)
+	if !searcher.MatchString(target) {
+		t.Errorf("case-insensitive search for %q did not match %q", pattern, target)
+	}
+}
+
 func Test_regexpCompile(t *testing.T) {
 	t.Parallel()
 	type args struct {
