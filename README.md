@@ -2006,6 +2006,8 @@ The following software can be used instead. If you are not satisfied with `ov`, 
   * `lnav` analyzes logs and can be used as a viewer.
 * [peep](https://github.com/ryochack/peep)
   * `peep` is a pager that can work in a small pane.
+* [glimpse](https://github.com/araaha/glimpse)
+  * `glimpse` is a pager, like less. It stays responsive on large files and streams with a vim-like interface.
 
 ##  10. <a name='work-together'></a>Work together
 
