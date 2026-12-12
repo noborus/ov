@@ -931,6 +931,25 @@ Selecting the range with the mouse and then left-clicking will copy it to the cl
 Pasting in `ov` is done with the middle button.
 In other applications, it is pasted from the clipboard (often by pressing the right-click).
 
+When mouse support is enabled, `ov` handles the mouse and the terminal's own text selection is disabled.
+This is normal, but it means that the terminal may not copy the text unless `ov` can write to the clipboard.
+
+To use the terminal's native selection instead, hold `Shift` while dragging, or disable mouse support with `--disable-mouse` (`Ctrl+Alt+r`).
+
+####  WSL and Windows Terminal
+
+Windows Terminal supports copying through `OSC52`.
+Older versions of Windows Terminal do not advertise this support, so `ov` may not detect it automatically.
+When the system clipboard is unavailable, `ov` falls back to `OSC52`.
+If copying still does not work, set the clipboard method explicitly:
+
+```yaml
+ClipboardMethod: "OSC52"
+```
+
+If `OSC52` is not available in your terminal, `ov` falls back to the system clipboard.
+In WSL this may require a clipboard tool such as `xclip` or `xsel`, or a WSL version with Windows clipboard integration.
+
 ####  4.19.1. <a name='text-selection'></a>Text selection
 
 The mouse supports intelligent text selection for improved productivity:

@@ -665,20 +665,20 @@ func (root *Root) Run() error {
 		root.Screen.EnableMouse(MouseFlags)
 	}
 
-	// Determine the clipboard method (write) if not set in the configuration.
-	if root.Config.ClipboardMethod != "OSC52" && root.Config.ClipboardMethod != "system" {
-		if root.Screen.HasClipboard() {
-			root.Config.ClipboardMethod = "OSC52"
-		} else {
-			root.Config.ClipboardMethod = "system"
-		}
-		root.debugMessage("clipboard method: " + root.Config.ClipboardMethod)
-	}
-
 	// Initialize the clipboard. This is necessary for read/write to the clipboard.
+	systemClipboard := true
 	if err := clipboard.Init(); err != nil {
+		systemClipboard = false
 		log.Printf("failed to initialize clipboard: %v\n", err)
 	}
+
+	// Determine the clipboard method (write) if not set in the configuration.
+	root.Config.ClipboardMethod = selectClipboardMethod(
+		root.Config.ClipboardMethod,
+		root.Screen.HasClipboard(),
+		systemClipboard,
+	)
+	root.debugMessage("clipboard method: " + root.Config.ClipboardMethod)
 
 	sigs := make(chan os.Signal, 1)
 	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGINT)

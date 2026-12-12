@@ -72,7 +72,8 @@ type Config struct {
 
 	// ClipboardMethod specifies the method to use for copying to the clipboard.
 	// Supported values:
-	// - "auto" (default): Automatically selects between "OSC52" and "system" based on terminal support.
+	// - "auto" (default): Automatically selects between "OSC52" and "system".
+	//   OSC52 is used when the terminal supports it or the system clipboard is unavailable.
 	// - "OSC52": Uses the OSC52 escape sequence for clipboard operations. This requires terminal support.
 	// - "system": Uses the system's native clipboard method (e.g., xclip on Linux, pbcopy on macOS).
 	ClipboardMethod string
