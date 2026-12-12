@@ -86,6 +86,7 @@
   * 4.31. [Ruler](#ruler)
   * 4.32. [Redirect output](#redirect-output)
   * 4.33. [Suppress styles](#suppress-styles)
+  * 4.34. [Pipe buffer](#pipe-buffer)
 * 5. [How to reduce memory usage](#how-to-reduce-memory-usage)
   * 5.1. [Regular file (seekable)](#regular-file-(seekable))
   * 5.2. [Other files, pipes(Non-seekable)](#other-files,-pipes(non-seekable))
@@ -1318,6 +1319,29 @@ For example:
 
 ![ov-styles.png](docs/ov-styles.png)
 
+###  4.34. <a name='pipe-buffer'></a>Pipe buffer
+
+Press `|` (default key) to send the current buffer to an external command.
+This will put you in input mode, so enter the command to run.
+
+```ov:prompt
+|wc -l
+```
+
+The entire buffer currently in memory is written to the standard input of the command.
+The command is run through the shell, so pipes, redirection, and shell syntax are available.
+A leading `|` in the input is optional.
+
+The standard output of the command is opened as a new document, so the result can be viewed and paged as usual.
+If the command fails, its standard error is shown as a message.
+
+```ov:prompt
+|grep -i error
+```
+
+The command input has a history, so previously used commands can be recalled with the up and down keys.
+This action can be assigned to any key in the [key binding customization](#key-binding-customization) settings.
+
 ##  5. <a name='how-to-reduce-memory-usage'></a>How to reduce memory usage
 
 Since **v0.30.0** it no longer loads everything into memory.
@@ -1466,6 +1490,7 @@ It can also be changed after startup.
 | [Ctrl+a]                      | * follow all mode toggle                                              |
 | [Ctrl+F8], [Ctrl+Alt+r]       | * enable/disable mouse                                                |
 | [S]                           | * save buffer to file                                                 |
+| [\|]                          | * pipe buffer to shell command                                        |
 | **Moving**                    |                                                                       |
 | [Enter], [Down], [Ctrl+n]     | * forward by one line                                                 |
 | [Up], [Ctrl+p]                | * backward by one line                                                |

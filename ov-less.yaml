@@ -273,6 +273,8 @@ KeyBind:
         - "PageUp"
         - "b"
         - "alt+v"
+    pipe:
+        - "|"
     plain_mode:
         - "ctrl+F7"
     previous_doc:

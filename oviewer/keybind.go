@@ -31,6 +31,7 @@ const (
 	actionFollowAll     = "follow_all"
 	actionToggleMouse   = "toggle_mouse"
 	actionSaveBuffer    = "save_buffer"
+	actionPipe          = "pipe"
 
 	// Moving
 	actionMoveDown       = "down"
@@ -165,6 +166,7 @@ func (root *Root) handlers() map[string]func(context.Context) {
 		actionFollowAll:     root.toggleFollowAll,
 		actionToggleMouse:   root.toggleMouse,
 		actionSaveBuffer:    root.inputSaveBuffer,
+		actionPipe:          root.inputPipe,
 
 		// Moving
 		actionMoveDown:       root.moveDownOne,
@@ -374,6 +376,7 @@ var keyBindDescriptions = []KeyBindDescription{
 	{Group: GroupGeneral, Action: actionFollowAll, Description: "follow all mode toggle"},
 	{Group: GroupGeneral, Action: actionToggleMouse, Description: "enable/disable mouse"},
 	{Group: GroupGeneral, Action: actionSaveBuffer, Description: "save buffer to file"},
+	{Group: GroupGeneral, Action: actionPipe, Description: "pipe buffer to shell command"},
 
 	// Moving.
 	{Group: GroupMoving, Action: actionMoveDown, Description: "forward by one line"},

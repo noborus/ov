@@ -263,6 +263,8 @@ KeyBind:
     page_up:
         - "PageUp"
         - "ctrl+b"
+    pipe:
+        - "|"
     plain_mode:
         - "ctrl+e"
     previous_doc:

@@ -93,6 +93,7 @@ func DefaultKeyBinds() KeyBind {
 		actionJumpTarget:     {"j"},
 		actionMultiColor:     {"."},
 		actionSaveBuffer:     {"S"},
+		actionPipe:           {"|"},
 		actionSearch:         {"/"},
 		actionBackSearch:     {"?"},
 		actionFilter:         {"&"},

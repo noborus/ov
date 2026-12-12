@@ -57,6 +57,8 @@ const (
 	JumpTarget
 	// SaveBuffer is for saving the buffer.
 	SaveBuffer
+	// Pipe is for piping the buffer to a shell command.
+	Pipe
 	// SectionNum is for setting the section number.
 	SectionNum
 	// ConvertType is for setting the convert type.
@@ -104,6 +106,7 @@ func NewInput() *Input {
 	i.Candidate[MultiColor] = multiColorCandidate()
 	i.Candidate[JumpTarget] = jumpTargetCandidate()
 	i.Candidate[SaveBuffer] = blankCandidate()
+	i.Candidate[Pipe] = blankCandidate()
 	i.Candidate[ConvertType] = converterCandidate()
 	i.Candidate[MarkNum] = blankCandidate()
 	i.Candidate[StyleToggle] = blankCandidate()
