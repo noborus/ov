@@ -589,6 +589,19 @@ SidebarMode: "marks"  # Open sidebar with this content. Options: "help", "marks"
 SidebarWidth: 30      # Width of the sidebar. Can be specified in percentage or fixed width (e.g., "30" for 30 columns).
 ```
 
+If you use `ov` as your man pager, `man` formats the page before passing it to
+`ov`. Opening a sidebar makes the content pane narrower, but `ov` cannot
+reflow the line breaks already inserted by the formatter. On systems with
+man-db, reserve room for the default 20% sidebar when launching `man`:
+
+```sh
+cols=$(tput cols)
+MANWIDTH=$((cols * 80 / 100)) man printf
+```
+
+Adjust the width for a custom `SidebarWidth`. After resizing the terminal,
+rerun `man` to format the page for the new width.
+
 ###  4.11. <a name='section'></a>Section
 
 You can specify a section delimiter using `--section-delimiter` (default key `Alt+d`).
