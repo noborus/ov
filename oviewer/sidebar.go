@@ -428,7 +428,7 @@ func (root *Root) openSidebar(ctx context.Context, mode SidebarMode) {
 	root.sidebarVisible = true
 	root.sidebarWidth = width
 	root.prepareSidebarByMode(mode)
-	root.ViewSync(ctx)
+	root.resize(ctx)
 	root.setMessagef("Sidebar (%s) shown", mode.String())
 }
 
@@ -446,7 +446,7 @@ func (root *Root) closeSidebar(ctx context.Context) {
 	root.sidebarVisible = false
 	root.sidebarMode = SidebarModeNone
 	root.sidebarWidth = 0
-	root.ViewSync(ctx)
+	root.resize(ctx)
 	root.setMessage("Sidebar hidden")
 }
 

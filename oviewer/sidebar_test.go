@@ -2,6 +2,7 @@ package oviewer
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"reflect"
 	"strings"
@@ -9,6 +10,32 @@ import (
 
 	"github.com/gdamore/tcell/v3"
 )
+
+func TestRoot_toggleSidebarWordWrap(t *testing.T) {
+	root := rootHelper(t)
+	root.Doc = docHelper(t, strings.Repeat("x", 50)+" abcdefghij\n")
+	root.Doc.Converter = convWordWrap
+	root.Doc.WrapMode = true
+	root.Config.SidebarWidth = "20"
+	ctx := context.Background()
+	root.ViewSync(ctx)
+
+	check := func(want string) {
+		t.Helper()
+		root.prepareDraw(ctx)
+		if got := root.Doc.getLineC(0).str; got != want {
+			t.Errorf("wrapped line = %q, want %q (body width %d)", got, want, root.Doc.bodyWidth)
+		}
+	}
+
+	unwrapped := strings.Repeat("x", 50) + " abcdefghij"
+	wrapped := strings.Repeat("x", 50) + strings.Repeat(" ", 10) + "abcdefghij"
+	check(unwrapped)
+	root.toggleSidebar(ctx, SidebarModeHelp)
+	check(wrapped)
+	root.toggleSidebar(ctx, SidebarModeHelp)
+	check(unwrapped)
+}
 
 func TestRoot_prepareSidebarItems(t *testing.T) {
 	tcellNewScreen = fakeScreen
