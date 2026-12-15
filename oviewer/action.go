@@ -444,44 +444,6 @@ func (root *Root) setViewMode(ctx context.Context, modeName string) {
 	root.setMessageLogf("Set mode %s", modeName)
 }
 
-// setViewModes switches to preset display modes in order.
-// Multiple view modes can be applied sequentially.
-func (root *Root) setViewModes(ctx context.Context, modeNames []string) {
-	var appliedModes []string
-	settings := root.Doc.RunTimeSettings
-
-	for _, modeName := range modeNames {
-		if modeName == "" {
-			continue
-		}
-
-		s, err := root.modeConfig(modeName)
-		if err != nil {
-			n, s, err := root.modeNumberConfig(modeName)
-			if err != nil {
-				root.setMessageLog(err.Error())
-				continue
-			}
-			settings = s
-			appliedModes = append(appliedModes, n)
-		} else {
-			settings = s
-			appliedModes = append(appliedModes, modeName)
-		}
-	}
-
-	if len(appliedModes) == 0 {
-		return
-	}
-
-	m := root.Doc
-	m.RunTimeSettings = settings
-	m.regexpCompile()
-	m.ClearCache()
-	root.ViewSync(ctx)
-	root.setMessageLogf("Set modes %v", appliedModes)
-}
-
 // modeConfig returns the configuration of the specified mode.
 func (root *Root) modeConfig(modeName string) (RunTimeSettings, error) {
 	if modeName == nameGeneral {
