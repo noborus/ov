@@ -1156,6 +1156,28 @@ Mode:
     ColumnRainbow: true
 ```
 
+For light and dark terminal themes, keep settings such as line numbers under
+`General` and put only the colors that differ under each `Mode` entry:
+
+```yaml
+General:
+  LineNumMode: true
+Mode:
+  light:
+    Style:
+      Body:
+        Foreground: "black"
+        Background: "white"
+  dark:
+    Style:
+      Body:
+        Foreground: "white"
+        Background: "black"
+```
+
+Start with `ov --view-mode light file.txt` or `ov --view-mode dark file.txt`.
+To switch in an open pager, press `p` and select the mode by name.
+
 ####  4.25.1. <a name='view-mode-sidebar'></a>View mode sidebar
 
 *Added in v0.52.0*
