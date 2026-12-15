@@ -847,6 +847,9 @@ func (root *Root) setMessageLog(msg string) {
 	}
 	root.message = msg
 	log.Print(msg)
+	if root.Screen == nil {
+		return
+	}
 	root.drawStatus()
 	root.Screen.Show()
 }

@@ -360,7 +360,7 @@ func TestSetConfig_WithViewMode(t *testing.T) {
 	g.SetFollowAll(true)
 	g.SetTabWidth(4)
 	cfg.Mode["myview"] = g
-	cfg.ViewMode = "myview"
+	cfg.ViewMode = []string{"myview"}
 	cfg.MinStartX = 12
 
 	root := &Root{settings: NewRunTimeSettings()}
