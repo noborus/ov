@@ -10,9 +10,10 @@ type Config struct {
 	Keybind map[string][]string
 	// Mode represents the operation of the customized mode.
 	Mode map[string]General
-	// ViewMode represents the view mode.
+	// ViewMode represents the view modes.
 	// ViewMode sets several settings together and can be easily switched.
-	ViewMode string
+	// Multiple view modes can be applied sequentially.
+	ViewMode []string
 	// Default keybindings. Disabled if the default keybinding is "disable".
 	DefaultKeyBind string
 

@@ -482,13 +482,20 @@ func (root *Root) SetConfig(config Config) {
 	root.settings = updateRunTimeSettings(root.settings, config.General)
 
 	// view mode.
-	if config.ViewMode != "" {
-		viewMode, ok := config.Mode[config.ViewMode]
-		if ok {
-			root.settings = updateRunTimeSettings(root.settings, viewMode)
-		} else {
-			root.setMessageLogf("view mode not found: %s", config.ViewMode)
+	appliedModes := make([]string, 0, len(config.ViewMode))
+	for _, vm := range config.ViewMode {
+		if vm != "" {
+			viewMode, ok := config.Mode[vm]
+			if ok {
+				root.settings = updateRunTimeSettings(root.settings, viewMode)
+				appliedModes = append(appliedModes, vm)
+			} else {
+				root.setMessageLogf("view mode not found: %s", vm)
+			}
 		}
+	}
+	if len(appliedModes) > 0 {
+		root.setMessageLogf("Applied view modes: %v", appliedModes)
 	}
 
 	if config.SidebarMode != "" {
