@@ -550,6 +550,22 @@ func (root *Root) copyToClipboard(ctx context.Context) {
 	root.setMessage("Copy")
 }
 
+// selectClipboardMethod determines the clipboard method when it is not
+// explicitly configured. OSC52 is used when the terminal reports support or
+// when the system clipboard is unavailable.
+// Some terminals support OSC52 without advertising it, so the system clipboard
+// may be unusable even though OSC52 works. This includes older Windows Terminal
+// versions running ov inside WSL.
+func selectClipboardMethod(configured string, hasClipboard, systemAvailable bool) string {
+	if configured == "OSC52" || configured == "system" {
+		return configured
+	}
+	if hasClipboard || !systemAvailable {
+		return "OSC52"
+	}
+	return "system"
+}
+
 // copyClipboard copies the string to the clipboard.
 // The method of copying to the clipboard is determined by the configuration.
 // Supported methods: "OSC52" (terminal escape sequence), "system" (native clipboard).
@@ -561,6 +577,8 @@ func (root *Root) copyClipboard(ctx context.Context, str string) {
 		_, err := clipboard.Write(ctx, clipboard.FmtText, []byte(str))
 		if err != nil {
 			root.debugMessage("copyClipboard: " + err.Error())
+			// Fall back to OSC52 when the system clipboard is unavailable.
+			root.Screen.SetClipboard([]byte(str))
 		}
 	}
 }
