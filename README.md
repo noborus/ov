@@ -1119,11 +1119,14 @@ ov --section-delimiter "^#" --jump-target section README.md
 
 ###  4.25. <a name='view-mode'></a>View mode
 
-You can also use a combination of modes using the `--view-mode`(default key `p`) option.
-In that case, you can set it in advance and specify the combined mode at once.
+A view mode is a named set of options under `Mode` in `ov.yaml`.
+A mode can set both viewing options, such as the header row count or column
+delimiter, and [styles](#style-customization). Put settings shared across modes
+under `General` and styles specific to a mode under that mode's `Style` key.
 
-For example, if you write the following settings in ov.yaml,
- the csv mode will be set with `--view-mode csv`.
+For example, the `csv` mode below uses a comma delimiter and displays the
+header in bold yellow. Select a mode at startup with `--view-mode` or press
+`p` to select one in the pager.
 
 ```console
 ov --view-mode csv test.csv
@@ -1154,29 +1157,11 @@ Mode:
     Wrap: "character"
     ColumnDelimiter: ","
     ColumnRainbow: true
-```
-
-For light and dark terminal themes, keep settings such as line numbers under
-`General` and put only the colors that differ under each `Mode` entry:
-
-```yaml
-General:
-  LineNumMode: true
-Mode:
-  light:
     Style:
-      Body:
-        Foreground: "black"
-        Background: "white"
-  dark:
-    Style:
-      Body:
-        Foreground: "white"
-        Background: "black"
+      Header:
+        Foreground: "yellow"
+        Bold: true
 ```
-
-Start with `ov --view-mode light file.txt` or `ov --view-mode dark file.txt`.
-To switch in an open pager, press `p` and select the mode by name.
 
 ####  4.25.1. <a name='view-mode-sidebar'></a>View mode sidebar
 
