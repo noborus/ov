@@ -495,7 +495,7 @@ func (root *Root) SetConfig(config Config) {
 		}
 	}
 	if len(appliedModes) > 0 {
-		root.setMessageLogf("Applied view modes: %v", appliedModes)
+		log.Printf("Applied view modes: %v", appliedModes)
 	}
 
 	if config.SidebarMode != "" {
