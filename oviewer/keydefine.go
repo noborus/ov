@@ -49,6 +49,7 @@ func DefaultKeyBinds() KeyBind {
 		actionWriteOriginal:  {"alt+shift+F8"},
 		actionUnHighlight:    {"ctrl+alt+u"},
 		actionStatusLine:     {"ctrl+F10"},
+		actionResetViewMode:  {"ctrl+alt+p"},
 
 		// Move actions.
 		actionMoveDown:       {"Enter", "Down", "ctrl+n"},

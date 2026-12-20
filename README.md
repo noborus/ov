@@ -1168,6 +1168,7 @@ Mode:
 *Added in v0.52.0*
 
 When you press `p` to enter view mode selection, a sidebar automatically opens and displays the list of available view modes with their index numbers. You can select a mode either by name or by its number.
+Press `ctrl+alt+p` to reset the current view mode to the `General` settings.
 
 ![view mode sidebar](docs/sidebar2.png)
 
@@ -1547,6 +1548,7 @@ It can also be changed after startup.
 | [Alt+Shift+F9]                | * ruler toggle                                                        |
 | [Ctrl+Alt+u]                  | * unhighlight search results until the next search                    |
 | [Ctrl+F10]                    | * status line toggle                                                  |
+| [Ctrl+Alt+p]                  | * reset view mode to General                                          |
 | [o]                           | * suppress style highlight by number                                  |
 | **Change Display with Input** |                                                                       |
 | [p], [P]                      | * view mode selection                                                 |

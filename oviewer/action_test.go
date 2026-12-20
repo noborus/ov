@@ -2384,6 +2384,41 @@ func TestRoot_setViewMode(t *testing.T) {
 	}
 }
 
+func TestRoot_resetViewMode(t *testing.T) {
+	root := rootHelper(t)
+	root.Config = Config{
+		General: General{
+			Header:     new(2),
+			ColumnMode: new(false),
+		},
+	}
+	root.Doc.General = General{
+		SkipLines: new(4),
+	}
+	root.Doc.RunTimeSettings = NewRunTimeSettings()
+	root.Doc.ColumnMode = true
+	root.Doc.LineNumMode = true
+	root.Doc.SkipLines = 9
+
+	root.resetViewMode(context.Background())
+
+	if root.Doc.Header != 2 {
+		t.Errorf("resetViewMode() Header = %d, want 2", root.Doc.Header)
+	}
+	if root.Doc.SkipLines != 4 {
+		t.Errorf("resetViewMode() SkipLines = %d, want 4", root.Doc.SkipLines)
+	}
+	if root.Doc.ColumnMode {
+		t.Error("resetViewMode() ColumnMode = true, want false")
+	}
+	if root.Doc.LineNumMode {
+		t.Error("resetViewMode() LineNumMode = true, want false")
+	}
+	if root.message != "Reset mode to general" {
+		t.Errorf("resetViewMode() message = %q, want %q", root.message, "Reset mode to general")
+	}
+}
+
 func TestRoot_toggleStatusLine(t *testing.T) {
 	root := rootHelper(t)
 	ctx := context.Background()

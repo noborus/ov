@@ -292,6 +292,8 @@ KeyBind:
         - "ctrl+delete"
     remove_mark:
         - "M"
+    reset_view_mode:
+        - "ctrl+alt+p"
     right:
         - "right"
     right_align:
