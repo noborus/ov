@@ -86,19 +86,20 @@ const (
 	actionFilter         = "filter"
 
 	// Change display
-	actionWrap        = "wrap_mode"
-	actionWordWrap    = "word_wrap_mode"
-	actionColumnMode  = "column_mode"
-	actionColumnWidth = "column_width"
-	actionRainbow     = "rainbow_mode"
-	actionAlternate   = "alter_rows_mode"
-	actionLineNumMode = "line_number_mode"
-	actionPlain       = "plain_mode"
-	actionAlignFormat = "align_format"
-	actionRawFormat   = "raw_format"
-	actionRuler       = "toggle_ruler"
-	actionUnHighlight = "un_highlight"
-	actionStatusLine  = "status_line"
+	actionWrap          = "wrap_mode"
+	actionWordWrap      = "word_wrap_mode"
+	actionColumnMode    = "column_mode"
+	actionColumnWidth   = "column_width"
+	actionRainbow       = "rainbow_mode"
+	actionAlternate     = "alter_rows_mode"
+	actionLineNumMode   = "line_number_mode"
+	actionPlain         = "plain_mode"
+	actionAlignFormat   = "align_format"
+	actionRawFormat     = "raw_format"
+	actionRuler         = "toggle_ruler"
+	actionUnHighlight   = "un_highlight"
+	actionStatusLine    = "status_line"
+	actionResetViewMode = "reset_view_mode"
 
 	// Change Display with Input
 	actionViewMode       = "set_view_mode"
@@ -220,19 +221,20 @@ func (root *Root) handlers() map[string]func(context.Context) {
 		actionFilter:         root.inputSearchFilter,
 
 		// Change display
-		actionWrap:        root.toggleWrapMode,
-		actionWordWrap:    root.toggleWordWrap,
-		actionColumnMode:  root.toggleColumnMode,
-		actionColumnWidth: root.toggleColumnWidth,
-		actionRainbow:     root.toggleRainbow,
-		actionAlternate:   root.toggleAlternateRows,
-		actionLineNumMode: root.toggleLineNumMode,
-		actionPlain:       root.togglePlain,
-		actionAlignFormat: root.alignFormat,
-		actionRawFormat:   root.rawFormat,
-		actionRuler:       root.toggleRuler,
-		actionUnHighlight: root.unHighlight,
-		actionStatusLine:  root.toggleStatusLine,
+		actionWrap:          root.toggleWrapMode,
+		actionWordWrap:      root.toggleWordWrap,
+		actionColumnMode:    root.toggleColumnMode,
+		actionColumnWidth:   root.toggleColumnWidth,
+		actionRainbow:       root.toggleRainbow,
+		actionAlternate:     root.toggleAlternateRows,
+		actionLineNumMode:   root.toggleLineNumMode,
+		actionPlain:         root.togglePlain,
+		actionAlignFormat:   root.alignFormat,
+		actionRawFormat:     root.rawFormat,
+		actionRuler:         root.toggleRuler,
+		actionUnHighlight:   root.unHighlight,
+		actionStatusLine:    root.toggleStatusLine,
+		actionResetViewMode: root.resetViewMode,
 
 		// Change Display with Input
 		actionViewMode:       root.inputViewMode,
@@ -441,6 +443,7 @@ var keyBindDescriptions = []KeyBindDescription{
 	{Group: GroupChange, Action: actionRuler, Description: "ruler toggle"},
 	{Group: GroupChange, Action: actionUnHighlight, Description: "unhighlight search results until the next search"},
 	{Group: GroupChange, Action: actionStatusLine, Description: "status line toggle"},
+	{Group: GroupChange, Action: actionResetViewMode, Description: "reset view mode to general"},
 	{Group: GroupChange, Action: actionStyleToggle, Description: "suppress style highlight by number"},
 
 	// Change display with input.

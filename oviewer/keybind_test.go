@@ -104,6 +104,7 @@ func TestLessKeyBinds(t *testing.T) {
 		{action: actionEdit, want: []string{"v"}},
 		{action: actionGoLine, want: []string{":"}},
 		{action: actionMovePgDn, want: []string{"PageDown", "ctrl+v", "alt+space", "f", "z"}},
+		{action: actionResetViewMode, want: []string{"ctrl+alt+p"}},
 	}
 
 	for _, tt := range tests {

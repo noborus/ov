@@ -444,6 +444,24 @@ func (root *Root) setViewMode(ctx context.Context, modeName string) {
 	root.setMessageLogf("Set mode %s", modeName)
 }
 
+// resetViewMode resets the current view mode to the General settings.
+func (root *Root) resetViewMode(ctx context.Context) {
+	m := root.Doc
+	m.RunTimeSettings = root.generalRunTimeSettings()
+	m.regexpCompile()
+	m.ClearCache()
+	root.ViewSync(ctx)
+	root.setMessageLog("Reset mode to general")
+}
+
+// generalRunTimeSettings returns the general runtime settings.
+func (root *Root) generalRunTimeSettings() RunTimeSettings {
+	settings := setOldStyle(NewRunTimeSettings(), root.Config)
+	settings = setOldPrompt(settings, root.Config)
+	settings = updateRunTimeSettings(settings, root.Config.General)
+	return updateRunTimeSettings(settings, root.Doc.General)
+}
+
 // modeConfig returns the configuration of the specified mode.
 func (root *Root) modeConfig(modeName string) (RunTimeSettings, error) {
 	if modeName == nameGeneral {
