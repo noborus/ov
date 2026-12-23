@@ -2,6 +2,7 @@ package oviewer
 
 import (
 	"context"
+	"path/filepath"
 	"reflect"
 	"sync"
 	"testing"
@@ -9,6 +10,35 @@ import (
 
 	"github.com/gdamore/tcell/v3"
 )
+
+func TestRootStartAtEnd(t *testing.T) {
+	ctx := t.Context()
+	root := rootFileReadHelper(t, filepath.Join(testdata, "test3.txt"))
+	root.Config.StartAtEnd = true
+	if err := root.prepareRun(ctx); err != nil {
+		t.Fatal(err)
+	}
+	root.prepareScreen()
+	root.everyUpdate(ctx)
+	if root.Doc.topLN != 0 {
+		t.Fatalf("before EOF event: top line = %d, want 0", root.Doc.topLN)
+	}
+
+	ev := &eventReachEOF{m: root.Doc}
+	root.event(ctx, ev)
+	if root.Doc.topLN != 12322 {
+		t.Fatalf("after EOF event: top line = %d, want 12322", root.Doc.topLN)
+	}
+	if root.Doc.followModeEnabled() {
+		t.Fatal("starting at the end enabled follow mode")
+	}
+
+	root.Doc.moveTop()
+	root.event(ctx, ev)
+	if root.Doc.topLN != 0 {
+		t.Fatalf("after another EOF event: top line = %d, want 0", root.Doc.topLN)
+	}
+}
 
 func TestRoot_MoveLine(t *testing.T) {
 	type args struct {

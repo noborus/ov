@@ -569,6 +569,9 @@ func init() {
 	rootCmd.PersistentFlags().BoolP("follow-mode", "f", false, "monitor file and display new content as it is written")
 	_ = viper.BindPFlag("general.FollowMode", rootCmd.PersistentFlags().Lookup("follow-mode"))
 
+	rootCmd.PersistentFlags().Bool("start-at-end", false, "jump to the end once the initial document has finished loading")
+	_ = viper.BindPFlag("StartAtEnd", rootCmd.PersistentFlags().Lookup("start-at-end"))
+
 	rootCmd.PersistentFlags().BoolP("follow-all", "A", false, "follow multiple files and show the most recently updated one")
 	_ = viper.BindPFlag("general.FollowAll", rootCmd.PersistentFlags().Lookup("follow-all"))
 

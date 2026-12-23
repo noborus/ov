@@ -45,6 +45,8 @@ type Root struct {
 
 	// Doc is the current document.
 	Doc *Document
+	// startAtEndDoc tracks the initial document until it reaches EOF.
+	startAtEndDoc *Document
 	// helpDoc is the help document.
 	helpDoc *Document
 	// logDoc is the log document.
@@ -743,6 +745,9 @@ func (root *Root) prepareRun(ctx context.Context) error {
 	root.setViewModeConfig()
 	root.prepareAllDocuments()
 	root.syncRuntimeFollowStates()
+	if root.Config.StartAtEnd {
+		root.startAtEndDoc = root.Doc
+	}
 	// follow mode or follow all disables quit if the output fits on one screen.
 	if root.Doc.followModeEnabled() || root.followAllEnabled() {
 		root.Config.QuitSmall = false

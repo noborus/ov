@@ -77,6 +77,12 @@ func (root *Root) event(ctx context.Context, ev tcell.Event) bool {
 			return true
 		}
 		root.Config.QuitSmall = false
+		if root.startAtEndDoc == ev.m {
+			root.startAtEndDoc = nil
+			if root.Doc == ev.m {
+				ev.m.moveBottom()
+			}
+		}
 		root.notifyEOFReached(ev.m)
 
 	// Input confirmation action event.
@@ -512,10 +518,6 @@ func (root *Root) monitorEOF() {
 
 // waitForEOF waits for a document to reach EOF and sends notification.
 func (root *Root) waitForEOF(m *Document) {
-	if !m.BufEOF() {
-		m.cond.L.Lock()
-		m.cond.Wait()
-		m.cond.L.Unlock()
-	}
+	m.WaitEOF()
 	root.sendReachEOF(m)
 }

@@ -67,6 +67,8 @@ type Config struct {
 	Incsearch bool
 	// NotifyEOF specifies the number of times to notify EOF.
 	NotifyEOF int
+	// StartAtEnd jumps to the end of the initial document when it first reaches EOF.
+	StartAtEnd bool
 
 	// ReadWaitTime is the time to wait for reading before starting a search.
 	ReadWaitTime time.Duration
