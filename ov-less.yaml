@@ -21,7 +21,8 @@
 # ViewMode: markdown # Default view mode.
 #
 # For ClipboardMethod.
-# specify "auto" (default) is "OSC52" if the terminal supports it, otherwise it falls back to "system".
+# specify "auto" (default) uses "OSC52" if the terminal supports it or the system clipboard is unavailable,
+# otherwise it falls back to "system".
 # specify "OSC52" to copy using OSC52.
 # Specify "system" to copy using the system clipboard.
 # ClipboardMethod: "default" # Clipboard method. Options: "auto", "OSC52", "system".
