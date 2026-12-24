@@ -311,7 +311,7 @@ func Test_parseState_zeroWidthHandle(t *testing.T) {
 			wantLC: contents{
 				{width: 1, style: tcell.StyleDefault, str: "a"},
 			},
-			wantTabX:      2,
+			wantTabX:      1,
 			wantBsFlag:    true,
 			wantBsContent: content{width: 1, style: tcell.StyleDefault, str: "b"},
 		},

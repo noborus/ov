@@ -231,6 +231,7 @@ func (st *parseState) backspaceHandle() {
 	}
 	st.bsFlag = true
 	st.bsContent = st.lc.last()
+	st.tabx -= st.bsContent.width
 
 	if st.bsContent.width == 2 && len(st.lc) > 1 {
 		st.lc = st.lc[:len(st.lc)-2]
