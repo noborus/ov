@@ -311,7 +311,7 @@ func Test_parseState_zeroWidthHandle(t *testing.T) {
 			wantLC: contents{
 				{width: 1, style: tcell.StyleDefault, str: "a"},
 			},
-			wantTabX:      2,
+			wantTabX:      1,
 			wantBsFlag:    true,
 			wantBsContent: content{width: 1, style: tcell.StyleDefault, str: "b"},
 		},
@@ -818,6 +818,28 @@ func Test_lastContent(t *testing.T) {
 			t.Parallel()
 			if got := tt.args.lc.last(); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("lastContent() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func Test_StrToContentsTabAfterBackspace(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		line string
+	}{
+		{name: "bold", line: "a\bab\bb\tZ"},
+		{name: "underline", line: "_\ba_\bb\tZ"},
+		{name: "wide bold", line: "中\b中b\tZ"},
+		{name: "wide underline", line: "_\b中b\tZ"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			lc := StrToContents(tt.line, 8)
+			if len(lc) != 9 || lc[8].str != "Z" {
+				t.Errorf("StrToContents(%q) = %q with width %d, want Z at column 8", tt.line, lc.String(), len(lc))
 			}
 		})
 	}
