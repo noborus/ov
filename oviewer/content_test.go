@@ -822,3 +822,25 @@ func Test_lastContent(t *testing.T) {
 		})
 	}
 }
+
+func Test_StrToContentsTabAfterBackspace(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		line string
+	}{
+		{name: "bold", line: "a\bab\bb\tZ"},
+		{name: "underline", line: "_\ba_\bb\tZ"},
+		{name: "wide bold", line: "中\b中b\tZ"},
+		{name: "wide underline", line: "_\b中b\tZ"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			lc := StrToContents(tt.line, 8)
+			if len(lc) != 9 || lc[8].str != "Z" {
+				t.Errorf("StrToContents(%q) = %q with width %d, want Z at column 8", tt.line, lc.String(), len(lc))
+			}
+		})
+	}
+}
