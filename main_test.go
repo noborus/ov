@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -249,5 +250,93 @@ func TestRootCmd_GenerateConfigStdout(t *testing.T) {
 	}
 	if !strings.Contains(got, "KeyBind:\n") {
 		t.Fatalf("generated output does not contain KeyBind section")
+	}
+}
+
+func TestRootCmd_RedirectedOutput(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string, content string) string {
+		t.Helper()
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatalf("WriteFile() error = %v", err)
+		}
+		return path
+	}
+	one := write("one.txt", "one\n")
+	two := write("two.txt", "two\n")
+	stdin := write("stdin.txt", "stdin\n")
+	missing := filepath.Join(dir, "missing.txt")
+	output := filepath.Join(dir, "output.txt")
+
+	origStdin := os.Stdin
+	origStdout := os.Stdout
+	origStdoutPipe := oviewer.STDOUTPIPE
+	origStderrPipe := oviewer.STDERRPIPE
+	origCfgFile := cfgFile
+	origVer := ver
+	origGenerateConfig := generateConfig
+	origExecCommand := execCommand
+	t.Cleanup(func() {
+		os.Stdin = origStdin
+		os.Stdout = origStdout
+		oviewer.STDOUTPIPE = origStdoutPipe
+		oviewer.STDERRPIPE = origStderrPipe
+		cfgFile = origCfgFile
+		ver = origVer
+		generateConfig = origGenerateConfig
+		execCommand = origExecCommand
+	})
+
+	tests := []struct {
+		name    string
+		args    []string
+		want    string
+		wantErr bool
+	}{
+		{name: "one file", args: []string{one}, want: "one\n"},
+		{name: "stdin without arguments", args: []string{}, want: "stdin\n"},
+		{name: "two files", args: []string{one, two}, want: "one\ntwo\n"},
+		{name: "stdin and a file", args: []string{"-", one}, want: "stdin\none\n"},
+		{name: "stdin twice", args: []string{"-", "-"}, want: "stdin\n"},
+		{name: "missing file between two files", args: []string{one, missing, two}, want: "one\ntwo\n", wantErr: true},
+		{name: "empty name between two files", args: []string{one, "", two}, want: "one\ntwo\n"},
+		{name: "empty output file and a file", args: []string{output, one}, want: "one\n"},
+		{name: "output file between two files", args: []string{one, output, two}, want: "one\ntwo\n", wantErr: true},
+		{name: "exec arguments are not files", args: []string{"--exec", "--", missing, one}, want: "", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in, err := os.Open(stdin)
+			if err != nil {
+				t.Fatalf("Open() error = %v", err)
+			}
+			defer in.Close()
+			out, err := os.Create(output)
+			if err != nil {
+				t.Fatalf("Create() error = %v", err)
+			}
+			defer out.Close()
+
+			os.Stdin = in
+			os.Stdout = out
+			cfgFile = ""
+			ver = false
+			generateConfig = ""
+			execCommand = false
+
+			rootCmd.SetArgs(tt.args)
+			if err := rootCmd.Execute(); (err != nil) != tt.wantErr {
+				t.Errorf("rootCmd.Execute() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			got, err := os.ReadFile(output)
+			if err != nil {
+				t.Fatalf("ReadFile() error = %v", err)
+			}
+			if string(got) != tt.want {
+				t.Errorf("redirected output = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }

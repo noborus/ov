@@ -66,6 +66,8 @@ var (
 	ErrNoArgument = errors.New("no arguments to execute")
 	// ErrMissingFile indicates that the file is missing.
 	ErrMissingFile = errors.New("missing file")
+	// ErrSameFile indicates that the input file is also the output file.
+	ErrSameFile = errors.New("input file is output file")
 	// ErrGenerateConfigArg suggests using '=' style for generate-config mode.
 	ErrGenerateConfigArg = errors.New("requires an argument; use --generate-config=default or --generate-config=less")
 )
@@ -414,21 +416,50 @@ func openFile(fileName string) (*os.File, error) {
 	return os.Open(fileName)
 }
 
-// copyOutput outputs the content of the specified file or standard input.
+// copyOutput outputs the content of the specified files or standard input.
+// A file that cannot be read does not stop the files after it.
 func copyOutput(args []string) error {
 	files := argsToFiles(args)
-	fileName := ""
-	if len(files) > 0 {
-		fileName = files[0]
+	if len(files) == 0 {
+		return copyFile("")
 	}
+	// In exec mode, the arguments after the first are not files.
+	if execCommand {
+		return copyFile(files[0])
+	}
+	var errs []error
+	for i, fileName := range files {
+		// An empty name is standard input only in the first place.
+		if i > 0 && fileName == "" {
+			continue
+		}
+		if fileName == "-" {
+			fileName = "" // standard input
+		}
+		errs = append(errs, copyFile(fileName))
+	}
+	return errors.Join(errs...)
+}
+
+// copyFile outputs the content of the specified file or standard input.
+func copyFile(fileName string) error {
 	file, err := openFile(fileName)
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	// Standard input can be specified more than once.
+	if file != os.Stdin {
+		defer file.Close()
+	}
 
-	r := io.Reader(file)
-	_, err = io.Copy(oviewer.STDOUTPIPE, r)
+	// Copying the output to itself would never end.
+	in, inErr := file.Stat()
+	out, outErr := oviewer.STDOUTPIPE.Stat()
+	if inErr == nil && outErr == nil && in.Size() > 0 && os.SameFile(in, out) {
+		return fmt.Errorf("%s: %w", file.Name(), ErrSameFile)
+	}
+
+	_, err = io.Copy(oviewer.STDOUTPIPE, file)
 	return err
 }
 
