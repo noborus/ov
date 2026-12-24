@@ -1,4 +1,4 @@
-<!-- markdownlint-disable MD019 MD029 MD033 MD036 MD060 -->
+<!-- markdownlint-disable MD019 MD029 MD033 MD036 MD041 MD060 -->
 
 <div align="center">
   <img src="docs/ov-logo.svg" alt="Project logo" width="360">
@@ -206,12 +206,12 @@ ov is available as a conda-forge package. You can install it with
 ```console
 conda install ov -c conda-forge
 ```
+
 or
 
 ```console
 pixi global install ov
 ```
-
 
 ###  2.10. <a name='binary'></a>Binary
 
@@ -1168,7 +1168,8 @@ Mode:
 *Added in v0.52.0*
 
 When you press `p` to enter view mode selection, a sidebar automatically opens and displays the list of available view modes with their index numbers. You can select a mode either by name or by its number.
-Press `ctrl+alt+p` to reset the current view mode to the `General` settings.
+
+*Added in v0.56.0* Press `ctrl+alt+p` to reset the current view mode to the `General` settings.
 
 ![view mode sidebar](docs/sidebar2.png)
 
@@ -1341,7 +1342,7 @@ For example:
 
 ##  5. <a name='how-to-reduce-memory-usage'></a>How to reduce memory usage
 
-Since **v0.30.0** it no longer loads everything into memory.
+`ov` does not load everything into memory.
 The first chunk from the beginning to the 10,000th line is loaded into memory
 and never freed.
 Therefore, files with less than 10,000 lines do not change behavior.
