@@ -271,6 +271,8 @@ func (root *Root) goLine(input string) {
 		root.setMessage(ErrInvalidNumber.Error())
 		return
 	}
+	// 0 and small percentages are before the first line.
+	num = max(num, 1)
 
 	integerPart, fractionalPart := math.Modf(num)
 	lN := int(integerPart)

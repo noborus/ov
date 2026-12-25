@@ -601,6 +601,50 @@ func TestRoot_goLine(t *testing.T) {
 			wantMessage: "Moved to line",
 		},
 		{
+			name: "testGoLine0",
+			fields: fields{
+				fileName: filepath.Join(testdata, "MOCK_DATA.csv"),
+			},
+			args: args{
+				input: "0",
+			},
+			want:        0,
+			wantMessage: "Moved to line 1",
+		},
+		{
+			name: "testGoLineNegative",
+			fields: fields{
+				fileName: filepath.Join(testdata, "MOCK_DATA.csv"),
+			},
+			args: args{
+				input: "-5",
+			},
+			want:        0,
+			wantMessage: "Moved to line 1",
+		},
+		{
+			name: "testGoLineSmallPercent",
+			fields: fields{
+				fileName: filepath.Join(testdata, "normal.txt"),
+			},
+			args: args{
+				input: "1%",
+			},
+			want:        0,
+			wantMessage: "Moved to line 1",
+		},
+		{
+			name: "testGoLineSmallDecimal",
+			fields: fields{
+				fileName: filepath.Join(testdata, "normal.txt"),
+			},
+			args: args{
+				input: ".001",
+			},
+			want:        0,
+			wantMessage: "Moved to line 1",
+		},
+		{
 			name: "testGoLineInvalid",
 			fields: fields{
 				fileName: filepath.Join(testdata, "MOCK_DATA.csv"),
