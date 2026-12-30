@@ -108,8 +108,8 @@ func TestRunOviewer_QuitIfOneScreenWithFilter(t *testing.T) {
 
 	config = oviewer.NewConfig()
 	config.QuitSmall = true
-	filter = "ok"
-	nonMatchFilter = ""
+	filter = []string{"ok"}
+	nonMatchFilter = nil
 	pattern = ""
 
 	origStdout := os.Stdout
@@ -157,10 +157,10 @@ func TestRootCmd_FlagFAndFilter(t *testing.T) {
 	})
 
 	config = oviewer.NewConfig()
-	filter = ""
+	filter = nil
 	cfgFile = ""
 
-	rootCmd.SetArgs([]string{"-F", "--filter", "ok", "--version"})
+	rootCmd.SetArgs([]string{"-F", "--filter", "ok", "--filter", "a,b&c", "--version"})
 	if err := rootCmd.Execute(); err != nil {
 		t.Fatalf("rootCmd.Execute() error = %v", err)
 	}
@@ -168,8 +168,8 @@ func TestRootCmd_FlagFAndFilter(t *testing.T) {
 	if !config.QuitSmall {
 		t.Errorf("config.QuitSmall = %v, want true", config.QuitSmall)
 	}
-	if filter != "ok" {
-		t.Errorf("filter = %q, want %q", filter, "ok")
+	if len(filter) != 2 || filter[0] != "ok" || filter[1] != "a,b&c" {
+		t.Errorf("filter = %q, want two intact patterns", filter)
 	}
 }
 

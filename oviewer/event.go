@@ -100,6 +100,11 @@ func (root *Root) event(ctx context.Context, ev tcell.Event) bool {
 		root.setMultiColor(ev.value)
 	case *eventSaveBuffer:
 		root.saveBuffer(ev.value)
+	case *eventFilterPatterns:
+		root.Doc.nonMatch = false
+		root.searcher = ev.chain.Searcher
+		root.input.value = root.searcher.String()
+		root.filterDocument(ctx, ev.chain)
 	case *eventFirstSearch:
 		root.firstSearch(ctx, ev.value, ev.searchType)
 	case *eventSkipLines:

@@ -34,10 +34,10 @@ var (
 	// pattern is search pattern.
 	pattern string
 
-	// filter is filter pattern.
-	filter string
-	// non match filter pattern.
-	nonMatchFilter string
+	// filter contains patterns that must all match.
+	filter []string
+	// nonMatchFilter contains patterns that must not match.
+	nonMatchFilter []string
 
 	// markByPattern is mark by pattern.
 	markByPattern string
@@ -253,19 +253,13 @@ func RunOviewer(args []string) error {
 	if pattern != "" {
 		ov.Search(pattern)
 	}
-	if filter != "" {
-		ov.Filter(filter, false)
-	}
-	if nonMatchFilter != "" {
-		ov.Filter(nonMatchFilter, true)
+	if ov.FilterPatterns(filter, nonMatchFilter) && ov.Config.QuitSmall {
+		ov.Config.QuitSmallFilter = true
 	}
 	if markByPattern != "" {
 		ov.MarkByPattern(markByPattern)
 	}
 
-	if ov.Config.QuitSmall && (filter != "" || nonMatchFilter != "") {
-		ov.Config.QuitSmallFilter = true
-	}
 	// Run oviewer.
 	if err := ov.Run(); err != nil {
 		return err
@@ -472,8 +466,8 @@ func init() {
 	})
 
 	rootCmd.PersistentFlags().StringVarP(&pattern, "pattern", "", "", "initial search pattern applied on startup")
-	rootCmd.PersistentFlags().StringVarP(&filter, "filter", "", "", "show only lines matching this pattern")
-	rootCmd.PersistentFlags().StringVarP(&nonMatchFilter, "non-match-filter", "", "", "hide lines matching this pattern")
+	rootCmd.PersistentFlags().StringArrayVar(&filter, "filter", nil, "show lines matching every specified pattern (repeatable)")
+	rootCmd.PersistentFlags().StringArrayVar(&nonMatchFilter, "non-match-filter", nil, "hide lines matching any specified pattern (repeatable)")
 	rootCmd.PersistentFlags().StringVarP(&markByPattern, "mark-by-pattern", "", "", "mark lines matching this pattern")
 	rootCmd.PersistentFlags().BoolVarP(&oviewer.SkipExtract, "skip-extract", "", false, "read compressed files as raw bytes without decompressing")
 

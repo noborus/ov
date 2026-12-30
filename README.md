@@ -837,6 +837,18 @@ The command line option for this can be specified with `--non-match-filter`.
 ov --non-match-filter info /var/log/syslog
 ```
 
+Repeat `--filter` to require every pattern and `--non-match-filter` to exclude
+lines matching any of those patterns. The order of the options does not
+matter. Each argument is a single pattern, so commas and ampersands stay
+part of the pattern. The result appears in one document.
+
+```console
+ov --filter api --filter timeout --non-match-filter debug /var/log/syslog
+```
+
+When filtering interactively, apply `&` again to narrow the results.
+The status line displays the chain of filters, with `!` before exclusions.
+
 If you specify both a `filter` option and the [Quit if one screen](#quit-if-one-screen) option,
 the command will display the results of the filter and then quit if the results fit on one screen.
 
@@ -1420,7 +1432,7 @@ MemoryLimit: 1000
 | -X,   | --exit-write                               | output the current screen when exiting                                                                                |
 | -a,   | --exit-write-after int                     | extra lines below the current view to output on exit                                                                  |
 | -b,   | --exit-write-before int                    | extra lines above the current view to output on exit                                                                  |
-|       | --filter string                            | show only lines matching this pattern                                                                                 |
+|       | --filter stringArray                       | show lines matching every specified pattern (repeatable)                                                              |
 | -A,   | --follow-all                               | follow multiple files and show the most recently updated one                                                          |
 | -f,   | --follow-mode                              | monitor file and display new content as it is written                                                                 |
 |       | --follow-name                              | follow by file name mode; survives log rotation                                                                       |
@@ -1441,7 +1453,7 @@ MemoryLimit: 1000
 |       | --memory-limit int                         | maximum chunks to keep in memory (-1 for unlimited) (default -1)                                                      |
 |       | --memory-limit-file int                    | maximum chunks to keep in memory per file (default 100)                                                               |
 | -M,   | --multi-color strings                      | highlight words or patterns in distinct colors (e.g., "ERROR,WARNING")                                                |
-|       | --non-match-filter string                  | hide lines matching this pattern                                                                                      |
+|       | --non-match-filter stringArray             | hide lines matching any specified pattern (repeatable)                                                                |
 |       | --notify-eof int                           | notify at the end of the file                                                                                         |
 |       | --pattern string                           | initial search pattern applied on startup                                                                             |
 | -p,   | --plain                                    | strip ANSI colors and styles from the content                                                                         |

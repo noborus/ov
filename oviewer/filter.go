@@ -5,6 +5,8 @@ import (
 	"io"
 	"log"
 	"strings"
+
+	"github.com/gdamore/tcell/v3"
 )
 
 // filterDocument is a document for filtering.
@@ -15,11 +17,85 @@ type filterDocument struct {
 
 // Filter fires the filter event.
 func (root *Root) Filter(str string, nonMatch bool) {
-	root.Doc.nonMatch = nonMatch
+	if nonMatch {
+		root.FilterPatterns(nil, []string{str})
+	} else {
+		root.FilterPatterns([]string{str}, nil)
+	}
+}
+
+// filterChain uses the first term for highlighting and checks every term
+// when searching lines, including those in chunks still on disk.
+type filterChain struct {
+	Searcher
+	include, exclude []Searcher
+	caption          string
+}
+
+func (f filterChain) Match(line []byte) bool {
+	for _, s := range f.include {
+		if !s.Match(line) {
+			return false
+		}
+	}
+	for _, s := range f.exclude {
+		if s.Match(line) {
+			return false
+		}
+	}
+	return true
+}
+
+func (f filterChain) MatchString(line string) bool {
+	return f.Match([]byte(line))
+}
+
+func (f filterChain) String() string {
+	return f.caption
+}
+
+// eventFilterPatterns applies the entire chain to one document.
+type eventFilterPatterns struct {
+	tcell.EventTime
+	chain filterChain
+}
+
+// FilterPatterns selects lines that match all include patterns and no exclude patterns.
+// It returns false if no non-empty pattern was supplied.
+func (root *Root) FilterPatterns(include, exclude []string) bool {
+	if len(include)+len(exclude) == 0 {
+		return false
+	}
+	ev := &eventFilterPatterns{}
+	var labels []string
+	add := func(patterns []string, prefix string) []Searcher {
+		var searchers []Searcher
+		for _, pattern := range patterns {
+			s := root.createSearcher(pattern, root.Config.CaseSensitive)
+			if s == nil {
+				continue
+			}
+			if ev.chain.Searcher == nil {
+				ev.chain.Searcher = s
+			}
+			searchers = append(searchers, s)
+			labels = append(labels, prefix+pattern)
+		}
+		return searchers
+	}
+	ev.chain.include = add(include, "")
+	ev.chain.exclude = add(exclude, "!")
+	if ev.chain.Searcher == nil {
+		return false
+	}
+	ev.chain.caption = strings.Join(labels, " & ")
+	m := root.Doc
 	go func() {
-		root.Doc.WaitEOFWithTimeout(root.Config.ReadWaitTime)
-		root.sendFirstSearch(str, filter)
+		m.WaitEOFWithTimeout(root.Config.ReadWaitTime)
+		ev.SetEventNow()
+		root.postEvent(ev)
 	}()
+	return true
 }
 
 // filter filters the document by the input value.
@@ -49,6 +125,9 @@ func (root *Root) filterDocument(ctx context.Context, searcher Searcher) {
 		match = "!" + match
 	}
 	render.Caption = "filter:" + match
+	if m.documentType == DocFilter {
+		render.Caption = m.Caption + " & " + match
+	}
 	msg := "search:" + match
 	root.insertDocument(ctx, root.CurrentDoc, render)
 	render.RunTimeSettings = m.RunTimeSettings

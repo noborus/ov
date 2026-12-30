@@ -3,7 +3,9 @@ package oviewer
 import (
 	"context"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/gdamore/tcell/v3"
 )
@@ -311,5 +313,74 @@ func TestRoot_closeAllFilter(t *testing.T) {
 				t.Errorf("closeAllFilter() = %v, want %v", len(root.DocList), tt.want)
 			}
 		})
+	}
+}
+
+func TestFilterPatterns(t *testing.T) {
+	for _, tt := range []struct {
+		name             string
+		include, exclude []string
+		caption, want    string
+	}{
+		{"mixed", []string{"^red", "blue"}, []string{"green", "orange"}, "filter:^red & blue & !green & !orange", "red blue"},
+		{"reversed", []string{"blue", "^red"}, []string{"orange", "green"}, "filter:blue & ^red & !orange & !green", "red blue"},
+		{"exclude only", nil, []string{"red", "green"}, "filter:!red & !green", "blue"},
+		{"punctuation", []string{"red", "a,b&c"}, nil, "filter:red & a,b&c", "red a,b&c"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			root, err := NewRoot(strings.NewReader("header\nred blue\nred green\nred blue green\nblue\nred blue orange\nred a,b&c\n"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer root.Close()
+			root.Doc.WaitEOF()
+			root.Doc.Header = 1
+			root.Config.RegexpSearch = true
+			root.screenState.Store(ScreenStateReady)
+			if root.FilterPatterns([]string{""}, nil) {
+				t.Fatal("empty patterns started a filter")
+			}
+			root.FilterPatterns(tt.include, tt.exclude)
+			timeout := time.After(time.Second)
+		events:
+			for {
+				select {
+				case ev := <-root.Screen.EventQ():
+					if _, ok := ev.(*eventReachEOF); ok {
+						break events
+					}
+					root.event(t.Context(), ev)
+				case <-timeout:
+					t.Fatal("missing filter event")
+				}
+			}
+			if root.DocumentLen() != 2 || root.Doc.BufEndNum() != 2 {
+				t.Fatalf("got %d documents and %d lines, want a single result containing the header and one line", root.DocumentLen(), root.Doc.BufEndNum())
+			}
+			for i, want := range []string{"header", tt.want} {
+				if got, err := root.Doc.LineStr(i); err != nil || got != want {
+					t.Errorf("line %d = %q, %v; want %q", i, got, err, want)
+				}
+			}
+			if got := root.Doc.Caption; got != tt.caption {
+				t.Errorf("filter caption = %q, want %q", got, tt.caption)
+			}
+		})
+	}
+}
+
+func TestChainedFilterCaption(t *testing.T) {
+	root := rootFileReadHelper(t, filepath.Join(testdata, "test.txt"))
+	defer root.Close()
+	root.filter(t.Context(), "test")
+	root.Doc.WaitEOF()
+	root.Doc.nonMatch = true
+	root.filter(t.Context(), "other")
+	root.Doc.WaitEOF()
+	if got := root.Doc.Caption; got != "filter:test & !other" {
+		t.Errorf("chained filter caption = %q", got)
+	}
+	if got := root.Doc.parent.Caption; got != "filter:test" {
+		t.Errorf("parent filter caption = %q", got)
 	}
 }
