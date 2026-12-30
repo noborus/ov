@@ -31,6 +31,9 @@ var (
 	// config is the oviewer setting.
 	config oviewer.Config
 
+	// startOnLine selects the initial position in the first document.
+	startOnLine int
+
 	// pattern is search pattern.
 	pattern string
 
@@ -112,6 +115,9 @@ It supports various compressed files(gzip, bzip2, zstd, lz4, and xz).
 
 		if generateConfig != "" {
 			return GenerateConfig(generateConfig, args)
+		}
+		if cmd.Flags().Changed("start-on-line") && (startOnLine == 0 || startOnLine < -1) {
+			return errors.New("--start-on-line requires a positive line number or -1 for the bottom")
 		}
 		// Set a global variable to convert to a style before opening the file.
 		oviewer.OverStrikeStyle = oviewer.ToTcellStyle(config.StyleOverStrike)
@@ -249,6 +255,7 @@ func RunOviewer(args []string) error {
 	}
 
 	ov.SetConfig(config)
+	ov.Doc.StartOnLine = startOnLine
 
 	if pattern != "" {
 		ov.Search(pattern)
@@ -291,6 +298,7 @@ func ExecCommand(args []string) error {
 	}()
 
 	ov.SetConfig(config)
+	ov.Doc.StartOnLine = startOnLine
 
 	if err := ov.Run(); err != nil {
 		return err
@@ -471,6 +479,7 @@ func init() {
 		return []string{"default", "less"}, cobra.ShellCompDirectiveNoFileComp
 	})
 
+	rootCmd.PersistentFlags().IntVar(&startOnLine, "start-on-line", 0, "open at a line number (1-based) or at the bottom (-1)")
 	rootCmd.PersistentFlags().StringVarP(&pattern, "pattern", "", "", "initial search pattern applied on startup")
 	rootCmd.PersistentFlags().StringVarP(&filter, "filter", "", "", "show only lines matching this pattern")
 	rootCmd.PersistentFlags().StringVarP(&nonMatchFilter, "non-match-filter", "", "", "hide lines matching this pattern")

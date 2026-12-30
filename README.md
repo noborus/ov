@@ -312,6 +312,15 @@ You can also explicitly specify standard input as `-`.
 cat filename | ov -
 ```
 
+Use `--start-on-line` to open the first document at a line number (starting
+at 1). Use `-1` to open at the bottom once the input reaches EOF, without
+enabling follow mode. This also works for terminal scrollback piped to ov.
+
+```console
+ov --start-on-line 42 filename
+cat filename | ov --start-on-line=-1
+```
+
 Used by other commands by setting the environment variable **PAGER**.
 
 ```console

@@ -147,6 +147,10 @@ func (root *Root) prepareDraw(ctx context.Context) {
 	// Set the header height.
 	root.Doc.headerHeight = min(root.scr.vHeight, root.Doc.getHeight(root.scr.headerLN, root.scr.headerEnd)+root.scr.rulerHeight)
 
+	if root.Doc.StartOnLine != 0 {
+		root.Doc.applyStartOnLine()
+	}
+
 	// Section header.
 	root.scr.sectionHeaderLN = -1
 	root.scr.sectionHeaderEnd = 0

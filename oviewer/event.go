@@ -512,10 +512,6 @@ func (root *Root) monitorEOF() {
 
 // waitForEOF waits for a document to reach EOF and sends notification.
 func (root *Root) waitForEOF(m *Document) {
-	if !m.BufEOF() {
-		m.cond.L.Lock()
-		m.cond.Wait()
-		m.cond.L.Unlock()
-	}
+	m.WaitEOF()
 	root.sendReachEOF(m)
 }

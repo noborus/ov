@@ -18,6 +18,24 @@ type leftMostXCacheKey struct {
 	width int
 }
 
+// applyStartOnLine waits for the requested line without blocking the UI.
+// For the bottom, wait until EOF and use the current screen and header sizes.
+func (m *Document) applyStartOnLine() {
+	line := m.StartOnLine
+	if line == -1 || line > m.BufEndNum() {
+		if !m.BufEOF() {
+			return
+		}
+		m.moveBottom()
+		if m.topLN < m.BufStartNum() {
+			m.moveTop()
+		}
+	} else {
+		m.moveLine(max(m.BufStartNum(), line-1-m.firstLine()))
+	}
+	m.StartOnLine = 0
+}
+
 // moveLine moves to the specified line.
 func (m *Document) moveLine(lN int) int {
 	if m.BufEndNum() == 0 {

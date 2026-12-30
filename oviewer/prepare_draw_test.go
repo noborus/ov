@@ -1466,3 +1466,50 @@ func Test_trimWidth(t *testing.T) {
 		})
 	}
 }
+
+func TestStartOnLine(t *testing.T) {
+	root := rootFileReadHelper(t, filepath.Join(testdata, "test3.txt"))
+	defer root.Close()
+	root.prepareScreen()
+	m := root.Doc
+	m.StartOnLine = -1
+	m.store.eof.Store(false)
+	root.prepareDraw(t.Context())
+	if m.topLN != 0 {
+		t.Fatalf("moved before EOF to %d", m.topLN)
+	}
+	m.store.eof.Store(true)
+	root.prepareDraw(t.Context())
+	if want := m.BufEndNum() - (m.height - lastLineMargin); m.topLN != want {
+		t.Fatalf("top line = %d, want %d", m.topLN, want)
+	}
+	if m.followModeEnabled() {
+		t.Fatal("starting at the bottom enabled follow mode")
+	}
+	m.moveTop()
+	root.prepareDraw(t.Context())
+	if m.topLN != 0 {
+		t.Fatalf("returned to bottom after scrolling to top: %d", m.topLN)
+	}
+	m.Header = 2
+	m.SkipLines = 1
+	m.StartOnLine = 42
+	root.prepareDraw(t.Context())
+	if got := m.topLN + m.firstLine() + 1; got != 42 {
+		t.Errorf("started on line %d, want 42", got)
+	}
+}
+
+func TestStartOnLineShortInput(t *testing.T) {
+	root := rootHelper(t)
+	defer root.Close()
+	root.Doc.WaitEOF()
+	root.prepareScreen()
+	for _, line := range []int{-1, 1, 42} {
+		root.Doc.StartOnLine = line
+		root.prepareDraw(t.Context())
+		if root.Doc.topLN != 0 || root.Doc.StartOnLine != 0 {
+			t.Errorf("start on line %d: top %d, pending %d", line, root.Doc.topLN, root.Doc.StartOnLine)
+		}
+	}
+}

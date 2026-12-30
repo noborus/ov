@@ -147,6 +147,9 @@ type Document struct {
 	lastSectionPosNum int
 	// latestNum is the endNum read at the end of the screen update.
 	latestNum int
+	// StartOnLine selects an initial line (1-based), or the bottom (-1).
+	// Set it before Run. It resets to zero once the position is applied.
+	StartOnLine int
 	// topLN is the starting position of the current y.
 	topLN int
 	// topLX represents the x position of the top line.
