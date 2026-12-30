@@ -110,6 +110,10 @@ func TestSectionLineBreaks(t *testing.T) {
 		`^literal\\n`:                       0,
 		`^[^\n]+`:                           0,
 		`^start(\n.+){2}`:                   2,
+		`^start(\n.+){1,3}`:                 3,
+		`^start(\n.+){2,}`:                  2,
+		`^start(\n.+)*`:                     1,
+		`^start(\n.+)+`:                     1,
 		`^commit\nAuthor\nDate|^diff\nfile`: 2,
 		"first\nlast":                       1,
 	} {
