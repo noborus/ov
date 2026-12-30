@@ -615,7 +615,22 @@ The start of the section can be adjusted with `--section-start`(default key `Ctr
 ![section.png](docs/section.png)
 
 The `--section-delimiter` is written in a regular expression (for example: "^#").
-(Line breaks are not included in matching lines).
+By default ov matches one line at a time. Each explicit `\n` in the
+expression lets ov look ahead one additional line. A match must start on
+the current line. Both LF and CRLF line endings match `\n`. Use explicit
+line breaks or a bounded repeat such as `(\n.*){2}` for predictable lookahead.
+An unbounded repeat reserves its minimum number of occurrences, or one
+if its minimum is zero.
+
+For example, pin the three lines of a Git commit header, but only one
+line for each file heading:
+
+```console
+ov --section-delimiter '^commit .*\nAuthor: .*\nDate: .*|^Δ ' changes.txt
+```
+
+The matched lines form the header for that section. `--section-header-num`
+sets the minimum number of lines to pin when section headers are enabled.
 
 For example, if you specify "^diff" for a diff that contains multiple files,
 you can move the diff for each file.

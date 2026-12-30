@@ -695,18 +695,12 @@ func (root *Root) generateSectionList() {
 		root.sendUpdateSections(nil)
 		return
 	}
-	sectionDelimiter := m.SectionDelimiter
-	sectionDelimiterReg := m.SectionDelimiterReg
+	find := m.sectionFinder(true)
 	sectionStartPosition := m.SectionStartPosition
-	searcher := NewSearcher(sectionDelimiter, sectionDelimiterReg, true, true)
-	if searcher == nil {
-		root.sendUpdateSections(nil)
-		return
-	}
 	root.debugMessage("generate sectionList")
 	ctx := context.Background()
 	go func() {
-		sections := m.allMatchedLines(ctx, searcher, sectionStartPosition)
+		sections := m.collectMatchedLines(ctx, sectionStartPosition, find)
 		root.sendUpdateSections(sections)
 	}()
 }

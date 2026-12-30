@@ -114,6 +114,8 @@ type Document struct {
 
 	// marked is a list of marked line numbers.
 	marked MatchedLineList
+	// multilineSection is set only for delimiters that include line breaks.
+	multilineSection *multilineSection
 	// sectionList is a list of section line numbers.
 	sectionList MatchedLineList
 	// sectionListDirty indicates if the section list is dirty and needs to be updated.
@@ -278,6 +280,8 @@ type LineC struct {
 	section int
 	// Line number within a section.
 	sectionNm int
+	// sectionSpan is the number of lines matched by a multiline section delimiter.
+	sectionSpan int
 	// eolStyle is the style of the end of the line.
 	eolStyle tcell.Style
 }
@@ -773,6 +777,7 @@ func (m *Document) setDelimiter(delm string) {
 func (m *Document) setSectionDelimiter(delm string) {
 	m.SectionDelimiter = delm
 	m.SectionDelimiterReg = regexpCompile(delm, true)
+	m.multilineSection = newMultilineSection(delm)
 	m.sectionListDirty = true
 }
 

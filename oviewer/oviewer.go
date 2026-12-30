@@ -1158,7 +1158,7 @@ func (root *Root) writeOriginal(output io.Writer) {
 		if err := m.Export(output, root.scr.sectionHeaderLN, root.scr.sectionHeaderEnd-1); err != nil {
 			log.Println(err)
 		}
-		secAdd = m.SectionHeaderNum
+		secAdd = root.scr.sectionHeaderEnd - root.scr.sectionHeaderLN
 	}
 	// body
 	start := max(m.topLN+m.firstLine()+secAdd, root.scr.sectionHeaderEnd) - root.Config.BeforeWriteOriginal

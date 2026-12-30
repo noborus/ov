@@ -285,14 +285,12 @@ func leftX(width int, lc contents) []int {
 
 // nextSection returns the line number of the next section.
 func (m *Document) nextSection(ctx context.Context, lN int) (int, error) {
-	searcher := NewSearcher(m.SectionDelimiter, m.SectionDelimiterReg, true, true)
-	return m.SearchLine(ctx, searcher, lN+1)
+	return m.sectionFinder(true)(ctx, lN+1)
 }
 
 // prevSection returns the line number of the previous section.
 func (m *Document) prevSection(ctx context.Context, lN int) (int, error) {
-	searcher := NewSearcher(m.SectionDelimiter, m.SectionDelimiterReg, true, true)
-	return m.BackSearchLine(ctx, searcher, lN-1)
+	return m.sectionFinder(false)(ctx, lN-1)
 }
 
 // moveNextSection moves to the next section.

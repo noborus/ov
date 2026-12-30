@@ -637,10 +637,14 @@ func (root *Root) startSearchLN() int {
 	if top > root.Doc.lastSearchLN || root.Doc.bottomLN < root.Doc.lastSearchLN {
 		return top
 	}
-	if root.Doc.lastSearchLN < current.number-root.Doc.SectionHeaderNum {
+	headerLines := root.Doc.SectionHeaderNum
+	if root.Doc.multilineSection != nil && height > 0 {
+		headerLines = max(headerLines, root.scr.sectionHeaderEnd-root.scr.sectionHeaderLN)
+	}
+	if root.Doc.lastSearchLN < current.number-headerLines {
 		return top
 	}
-	if root.Doc.lastSearchLN > current.number+root.Doc.SectionHeaderNum {
+	if root.Doc.lastSearchLN > current.number+headerLines {
 		return top
 	}
 	return root.Doc.lastSearchLN
@@ -809,6 +813,13 @@ func (m *Document) allMatchedLines(ctx context.Context, searcher Searcher, offse
 	if searcher == nil {
 		return nil
 	}
+	return m.collectMatchedLines(ctx, offset, func(ctx context.Context, ln int) (int, error) {
+		return m.SearchLine(ctx, searcher, ln)
+	})
+}
+
+// collectMatchedLines collects each matching line for marks or the sections sidebar.
+func (m *Document) collectMatchedLines(ctx context.Context, offset int, find func(context.Context, int) (int, error)) []MatchedLine {
 	if !m.allMatchedLinesRunning.CompareAndSwap(false, true) {
 		return nil
 	}
@@ -821,7 +832,7 @@ func (m *Document) allMatchedLines(ctx context.Context, searcher Searcher, offse
 			return nil
 		default:
 		}
-		lineNum, err := m.SearchLine(ctx, searcher, lN)
+		lineNum, err := find(ctx, lN)
 		if err != nil {
 			// Not found
 			break

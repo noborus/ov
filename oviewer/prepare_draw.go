@@ -391,6 +391,10 @@ func (root *Root) sectionHeader(ctx context.Context, topLN int, timeout time.Dur
 		}
 		// If the section header is not found, the section header is not displayed.
 		shNum = 0
+	} else if m.multilineSection != nil && shNum > 0 {
+		span := m.multilineSection.span(m, shStart-m.SectionStartPosition)
+		available := max(m.height-m.headerHeight, 0)
+		shNum = min(max(shNum, span), available)
 	}
 	return shStart, shStart + shNum
 }
@@ -480,6 +484,7 @@ func (root *Root) sectionNum(lines map[int]LineC) map[int]LineC {
 	lNs := lineNumbers(lines)
 	num := 1
 	section := 0
+	span := 0
 	for _, lN := range lNs {
 		switch {
 		case lN < root.scr.sectionHeaderLN:
@@ -490,6 +495,13 @@ func (root *Root) sectionNum(lines map[int]LineC) map[int]LineC {
 			section = 1
 			if lN == root.scr.sectionHeaderLN {
 				num = 1
+				span = root.scr.sectionHeaderEnd - root.scr.sectionHeaderLN
+			}
+		case m.multilineSection != nil:
+			if n := m.multilineSection.span(m, lN-m.SectionStartPosition); n > 0 {
+				span = n
+				num = 1
+				section++
 			}
 		default:
 			// After the first section header.
@@ -507,6 +519,7 @@ func (root *Root) sectionNum(lines map[int]LineC) map[int]LineC {
 		lineC := lines[lN]
 		lineC.section = section
 		lineC.sectionNm = num
+		lineC.sectionSpan = span
 		lines[lN] = lineC
 		num++
 	}

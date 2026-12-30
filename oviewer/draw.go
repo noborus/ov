@@ -513,7 +513,7 @@ func (root *Root) sectionLineHighlight(y int, line LineC) {
 	if line.section <= 0 {
 		return
 	}
-	if line.sectionNm <= 0 || line.sectionNm > root.Doc.SectionHeaderNum {
+	if line.sectionNm <= 0 || line.sectionNm > max(root.Doc.SectionHeaderNum, line.sectionSpan) {
 		return
 	}
 	root.applyStyleToLine(y, root.Doc.Style.SectionLine)
