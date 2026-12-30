@@ -1468,6 +1468,7 @@ MemoryLimit: 1000
 |       | --skip-extract                             | read compressed files as raw bytes without decompressing                                                              |
 |       | --skip-lines int                           | number of lines to skip at the top of each file                                                                       |
 |       | --smart-case-sensitive                     | case-insensitive unless the pattern contains uppercase letters                                                        |
+|       | --start-on-line int                        | open at a line number (1-based) or at the bottom (-1)                                                                 |
 |       | --status-line[=true\|false]                | show the status line at the bottom (default true)                                                                     |
 | -x,   | --tab-width int                            | tab stop width (default 8)                                                                                            |
 | -v,   | --version                                  | display version information                                                                                           |
