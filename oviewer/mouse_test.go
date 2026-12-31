@@ -672,3 +672,53 @@ func Test_branchWidth(t *testing.T) {
 		})
 	}
 }
+
+func Test_selectClipboardMethod(t *testing.T) {
+	tests := []struct {
+		name            string
+		configured      string
+		hasClipboard    bool
+		systemAvailable bool
+		want            string
+	}{
+		{
+			name:            "explicit OSC52",
+			configured:      "OSC52",
+			hasClipboard:    false,
+			systemAvailable: true,
+			want:            "OSC52",
+		},
+		{
+			name:            "explicit system",
+			configured:      "system",
+			hasClipboard:    true,
+			systemAvailable: false,
+			want:            "system",
+		},
+		{
+			name:            "auto with terminal clipboard support",
+			hasClipboard:    true,
+			systemAvailable: true,
+			want:            "OSC52",
+		},
+		{
+			name:            "auto with available system clipboard",
+			hasClipboard:    false,
+			systemAvailable: true,
+			want:            "system",
+		},
+		{
+			name:            "auto without system clipboard falls back to OSC52",
+			hasClipboard:    false,
+			systemAvailable: false,
+			want:            "OSC52",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := selectClipboardMethod(tt.configured, tt.hasClipboard, tt.systemAvailable); got != tt.want {
+				t.Errorf("selectClipboardMethod() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
