@@ -6,7 +6,9 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/gdamore/tcell/v3"
 )
@@ -621,6 +623,88 @@ func TestRoot_goLine(t *testing.T) {
 			}
 			if !strings.Contains(root.message, tt.wantMessage) {
 				t.Errorf("goLine() = %v, want %v", root.message, tt.wantMessage)
+			}
+		})
+	}
+}
+
+func TestRoot_goLineBottom(t *testing.T) {
+	root := rootFileReadHelper(t, filepath.Join(testdata, "MOCK_DATA.csv"))
+	root.prepareScreen()
+	root.Doc.pauseFollow = true
+
+	root.goLine("bottom")
+
+	_, wantLine := root.Doc.bottomLineNum(root.Doc.BufEndNum(), root.Doc.height-lastLineMargin)
+	if root.Doc.topLN != wantLine {
+		t.Errorf("goLine(bottom) = %d, want %d", root.Doc.topLN, wantLine)
+	}
+	if root.Doc.pauseFollow {
+		t.Error("goLine(bottom) did not resume follow mode")
+	}
+	if root.message != "Moved to bottom" {
+		t.Errorf("goLine(bottom) message = %q, want %q", root.message, "Moved to bottom")
+	}
+}
+
+func TestRoot_goLineWaitsForRead(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		eof   bool
+		want  int
+	}{
+		{
+			name:  "absolute line waits for progress",
+			input: "15",
+			want:  14,
+		},
+		{
+			name:  "percentage waits for EOF",
+			input: ".5",
+			eof:   true,
+			want:  9,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			doc, err := NewDocument()
+			if err != nil {
+				t.Fatal(err)
+			}
+			root := rootHelper(t)
+			root.Doc = doc
+			doc.seekable = true
+
+			allowRead := make(chan struct{})
+			done := make(chan struct{})
+			go func() {
+				root.goLine(tt.input)
+				close(done)
+			}()
+
+			select {
+			case <-done:
+				t.Fatal("goLine returned before the target was read")
+			case <-time.After(20 * time.Millisecond):
+			}
+
+			go func() {
+				<-allowRead
+				atomic.StoreInt32(&doc.store.endNum, 20)
+				doc.store.eof.Store(tt.eof)
+				doc.signalRead()
+			}()
+			close(allowRead)
+
+			select {
+			case <-done:
+			case <-time.After(time.Second):
+				t.Fatal("goLine did not resume after the target was read")
+			}
+			if doc.topLN != tt.want {
+				t.Errorf("goLine(%q) = %d, want %d", tt.input, doc.topLN, tt.want)
 			}
 		})
 	}

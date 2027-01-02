@@ -164,10 +164,19 @@ func (root *Root) notifyEOFReached(m *Document) {
 
 // sendGoto fires an eventGoto event that moves to the specified line.
 func (root *Root) sendGoto(num int) {
+	root.sendGoLine(strconv.Itoa(num))
+}
+
+func (root *Root) sendGoLine(position string) {
 	ev := &eventGoto{}
-	ev.value = strconv.Itoa(num)
+	ev.value = position
 	ev.SetEventNow()
 	root.postEvent(ev)
+}
+
+// GoLine fires an eventGoto event that moves to the specified line position.
+func (root *Root) GoLine(position string) {
+	root.sendGoLine(position)
 }
 
 // MoveLine fires an eventGoto event that moves to the specified line.
@@ -512,10 +521,10 @@ func (root *Root) monitorEOF() {
 
 // waitForEOF waits for a document to reach EOF and sends notification.
 func (root *Root) waitForEOF(m *Document) {
-	if !m.BufEOF() {
-		m.cond.L.Lock()
+	m.cond.L.Lock()
+	for !m.BufEOF() {
 		m.cond.Wait()
-		m.cond.L.Unlock()
 	}
+	m.cond.L.Unlock()
 	root.sendReachEOF(m)
 }

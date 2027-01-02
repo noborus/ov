@@ -545,10 +545,9 @@ func (m *Document) storeEndNum() int {
 func (m *Document) WaitEOF() {
 	m.cond.L.Lock()
 	defer m.cond.L.Unlock()
-	if m.BufEOF() {
-		return
+	for !m.BufEOF() {
+		m.cond.Wait()
 	}
-	m.cond.Wait()
 }
 
 // WaitEOFWithTimeout waits for EOF with a timeout.
@@ -559,11 +558,13 @@ func (m *Document) WaitEOFWithTimeout(timeout time.Duration) {
 		return
 	}
 
-	doneCh := make(chan struct{})
+	doneCh := make(chan struct{}, 1)
 	go func() {
 		m.cond.L.Lock()
 		defer m.cond.L.Unlock()
-		m.cond.Wait()
+		for !m.BufEOF() {
+			m.cond.Wait()
+		}
 		doneCh <- struct{}{}
 	}()
 
@@ -572,6 +573,33 @@ func (m *Document) WaitEOFWithTimeout(timeout time.Duration) {
 	case <-time.After(timeout):
 		log.Println("WaitEOFWithTimeout timed out")
 	}
+}
+
+// waitLine waits until the requested line has been read or EOF is reached.
+func (m *Document) waitLine(lN int) {
+	m.cond.L.Lock()
+	defer m.cond.L.Unlock()
+	for lN >= m.BufEndNum() && !m.BufEOF() {
+		m.cond.Wait()
+	}
+}
+
+// loadLine waits until the chunk containing lN is loaded.
+func (m *Document) loadLine(lN int) {
+	if !m.seekable {
+		return
+	}
+	chunkNum, _ := chunkLineNum(lN)
+	if !m.store.isLoadedChunk(chunkNum, true) {
+		m.requestLoadSync(chunkNum)
+	}
+}
+
+// signalRead notifies waiters that the read state has changed.
+func (m *Document) signalRead() {
+	m.cond.L.Lock()
+	m.cond.Broadcast()
+	m.cond.L.Unlock()
 }
 
 // BufEOF checks if the end of the file (EOF) has been reached in the document buffer.

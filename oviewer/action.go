@@ -261,15 +261,38 @@ func (root *Root) searchGo(ctx context.Context, lN int, searcher Searcher) {
 // .5 -> 50% of the way down the file.
 // decimal + "%" is a percentage position
 // 50% -> 50% of the way down the file.
+// "bottom" moves to the bottom of the file.
 func (root *Root) goLine(input string) {
 	if len(input) == 0 {
 		return
 	}
 	root.resetSelect()
+
+	if strings.EqualFold(input, "bottom") {
+		root.Doc.moveBottom()
+		// Follow mode is unconditionally resumed when moving to the bottom.
+		root.Doc.pauseFollow = false
+		root.setMessage("Moved to bottom")
+		return
+	}
+
 	num, err := calcPosition(input, root.Doc.BufEndNum())
 	if err != nil {
 		root.setMessage(ErrInvalidNumber.Error())
 		return
+	}
+
+	if root.Doc.seekable && !root.Doc.BufEOF() {
+		if strings.HasPrefix(input, ".") || strings.HasSuffix(input, "%") {
+			root.Doc.WaitEOF()
+		} else if line := int(num) - 1; line >= root.Doc.BufEndNum() {
+			root.Doc.waitLine(line)
+		}
+		num, err = calcPosition(input, root.Doc.BufEndNum())
+		if err != nil {
+			root.setMessage(ErrInvalidNumber.Error())
+			return
+		}
 	}
 
 	integerPart, fractionalPart := math.Modf(num)
@@ -278,6 +301,10 @@ func (root *Root) goLine(input string) {
 	// Round instead of truncate, because float64 cannot represent values
 	// like 3.4 exactly (3.4 - 3 = 0.39999...), which would truncate to 3.
 	nTh := min(int(math.Round(fractionalPart*10)), 9)
+	if root.Doc.BufEndNum() > 0 {
+		line := min(max(lN-1, 0), root.Doc.BufEndNum()-1)
+		root.Doc.loadLine(line)
+	}
 	if nTh == 0 {
 		lN = root.Doc.moveLine(lN - 1)
 		root.Doc.showGotoF = true
