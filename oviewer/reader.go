@@ -34,9 +34,11 @@ func (m *Document) firstRead(reader *bufio.Reader) (*bufio.Reader, error) {
 			return m.afterEOF(reader), nil
 		}
 		m.store.eof.Store(true)
+		m.signalRead()
 		return nil, err
 	}
 
+	m.signalRead()
 	m.requestContinue()
 	return reader, nil
 }
@@ -146,6 +148,7 @@ func (m *Document) reserveChunk(reader *bufio.Reader, start int, end int) error 
 	m.store.mu.Unlock()
 	atomic.AddInt32(&m.store.endNum, int32(count))
 	m.store.changed.Store(true)
+	m.signalRead()
 	return err
 }
 
@@ -268,9 +271,7 @@ func (m *Document) afterEOF(reader *bufio.Reader) *bufio.Reader {
 		atomic.StoreInt32(&m.tmpLN, atomic.LoadInt32(&m.followStore.endNum))
 		m.ClearCache()
 	}
-	m.cond.L.Lock()
-	m.cond.Broadcast()
-	m.cond.L.Unlock()
+	m.signalRead()
 	if !m.seekable { // for NamedPipe.
 		return bufio.NewReader(m.file)
 	}

@@ -147,20 +147,23 @@ func TestRunOviewer_QuitIfOneScreenWithFilter(t *testing.T) {
 func TestRootCmd_FlagFAndFilter(t *testing.T) {
 	origConfig := config
 	origFilter := filter
+	origGoLine := goLine
 	origCfgFile := cfgFile
 	origGenerateConfig := generateConfig
 	t.Cleanup(func() {
 		config = origConfig
 		filter = origFilter
+		goLine = origGoLine
 		cfgFile = origCfgFile
 		generateConfig = origGenerateConfig
 	})
 
 	config = oviewer.NewConfig()
 	filter = ""
+	goLine = ""
 	cfgFile = ""
 
-	rootCmd.SetArgs([]string{"-F", "--filter", "ok", "--version"})
+	rootCmd.SetArgs([]string{"-F", "--filter", "ok", "--go-line", "42.5", "--version"})
 	if err := rootCmd.Execute(); err != nil {
 		t.Fatalf("rootCmd.Execute() error = %v", err)
 	}
@@ -170,6 +173,31 @@ func TestRootCmd_FlagFAndFilter(t *testing.T) {
 	}
 	if filter != "ok" {
 		t.Errorf("filter = %q, want %q", filter, "ok")
+	}
+	if goLine != "42.5" {
+		t.Errorf("goLine = %q, want %q", goLine, "42.5")
+	}
+}
+
+func TestRootCmd_GoLineAcceptsPosition(t *testing.T) {
+	origGoLine := goLine
+	origVer := ver
+	t.Cleanup(func() {
+		goLine = origGoLine
+		ver = origVer
+	})
+
+	goLine = ""
+	ver = false
+
+	for _, input := range []string{"bottom", "10", "10.5", ".5", "50%", "-1"} {
+		rootCmd.SetArgs([]string{"--go-line", input, "--version"})
+		if err := rootCmd.Execute(); err != nil {
+			t.Fatalf("rootCmd.Execute() with --go-line %q: %v", input, err)
+		}
+		if goLine != input {
+			t.Errorf("goLine = %q, want %q", goLine, input)
+		}
 	}
 }
 

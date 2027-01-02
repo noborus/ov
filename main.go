@@ -55,6 +55,9 @@ var (
 	// execCommand targets the output of executing the command.
 	execCommand bool
 
+	// goLine is the line position to display on startup.
+	goLine string
+
 	// forceScreen is display screen even when redirecting output.
 	forceScreen bool
 )
@@ -249,6 +252,9 @@ func RunOviewer(args []string) error {
 	}
 
 	ov.SetConfig(config)
+	if goLine != "" {
+		ov.GoLine(goLine)
+	}
 
 	if pattern != "" {
 		ov.Search(pattern)
@@ -291,7 +297,9 @@ func ExecCommand(args []string) error {
 	}()
 
 	ov.SetConfig(config)
-
+	if goLine != "" {
+		ov.GoLine(goLine)
+	}
 	if err := ov.Run(); err != nil {
 		return err
 	}
@@ -472,6 +480,7 @@ func init() {
 	})
 
 	rootCmd.PersistentFlags().StringVarP(&pattern, "pattern", "", "", "initial search pattern applied on startup")
+	rootCmd.PersistentFlags().StringVar(&goLine, "go-line", "", "start at the specified line position [bottom|int|int.int|int%|.int]")
 	rootCmd.PersistentFlags().StringVarP(&filter, "filter", "", "", "show only lines matching this pattern")
 	rootCmd.PersistentFlags().StringVarP(&nonMatchFilter, "non-match-filter", "", "", "hide lines matching this pattern")
 	rootCmd.PersistentFlags().StringVarP(&markByPattern, "mark-by-pattern", "", "", "mark lines matching this pattern")
